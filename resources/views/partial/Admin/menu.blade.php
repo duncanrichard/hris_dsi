@@ -21,10 +21,12 @@
     <div class="m-header main-logo">
         <a href="{{ route('dashboard') }}" class="b-brand">
             <!-- ========   change your logo hear   ============ -->
-            <img src="{{ $logo . (isset($company_logo) && !empty($company_logo) ? $company_logo . '?' . time() : 'logo-dark.png' . '?' . time()) }}"
-                alt="{{ config('app.name', 'HRMGo') }}" class="logo logo-lg" style="height: 40px;">
+            <!-- Menggunakan hardcode path untuk 2_dark_logo.png yang ada di storage/uploads/logo -->
+            <img src="{{ asset('storage/uploads/logo/2_dark_logo.png') }}"
+                alt="HRIS PT. Derma Sembilan Indonesia Logo" class="logo logo-lg" style="height: 40px;">
         </a>
     </div>
+
     <div class="navbar-content">
         <ul class="dash-navbar">
 
