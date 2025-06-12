@@ -158,80 +158,19 @@
                     @php
                         $employee = App\Models\Employee::where('user_id', \Auth::user()->id)->first();
                     @endphp
-                    <li class="dash-item dash-hasmenu {{ Request::segment(1) == 'employee' ? 'dash-trigger active' : '' }}">
-                        <a href="#!" class="dash-link">
-                            <span class="dash-micon"><i class="ti ti-user"></i></span>
-                            <span class="dash-mtext">{{ __('Employee') }}</span>
-                            <span class="dash-arrow"><i data-feather="chevron-right"></i></span>
-                        </a>
-                        <ul class="dash-submenu">
-                            <li class="dash-item {{ Request::segment(1) == 'employee' ? 'active' : '' }}">
-                                <a class="dash-link"
-                                    href="{{ route('employee.show', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}">
-                                    {{ __('Employee') }}
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Family1') }}
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Family2') }}
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Family3') }}
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Family4') }}
-                                </a>
-                            </li>
-                        </ul>
+                    <li class="dash-item {{ Request::segment(1) == 'employee' ? 'active' : '' }}">
+                        <a href="{{ route('employee.show', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}"
+                            class="dash-link"><span class="dash-micon"><i class="ti ti-user"></i></span><span
+                                class="dash-mtext">{{ __('Employee') }}</span></a>
                     </li>
                 @else
-                    <li class="dash-item dash-hasmenu {{ Request::segment(1) == 'employee' ? 'dash-trigger active' : '' }}">
-                        <a href="#!" class="dash-link">
-                            <span class="dash-micon"><i class="ti ti-user"></i></span>
-                            <span class="dash-mtext">{{ __('Employee') }}</span>
-                            <span class="dash-arrow"><i data-feather="chevron-right"></i></span>
-                        </a>
-                        <ul class="dash-submenu">
-                            <li class="dash-item {{ Request::segment(1) == 'employee' ? 'active' : '' }}">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Employee') }}
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Family1') }}
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Family2') }}
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Family3') }}
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('employee.index') }}">
-                                    {{ __('Family4') }}
-                                </a>
-                            </li>
-                        </ul>
+                    <li class="dash-item {{ Request::segment(1) == 'employee' ? 'active' : '' }}">
+                        <a href="{{ route('employee.index') }}" class="dash-link"><span class="dash-micon"><i
+                                    class="ti ti-user"></i></span><span
+                                class="dash-mtext">{{ __('Employee') }}</span></a>
                     </li>
                 @endif
             @endif
-
-            <!-- employee-->
 
             <!-- payroll-->
             @if (Gate::check('Manage Set Salary') || Gate::check('Manage Pay Slip'))

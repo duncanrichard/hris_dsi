@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Document;
 use App\Models\Employee;
+use App\Models\FamilyMember; 
 use App\Models\EmployeeDocument;
 use App\Mail\UserCreate;
 use App\Models\Plan;
@@ -91,7 +92,7 @@ class EmployeeController extends Controller
                 'document.*' => 'required',
             ];
             $rules['biometric_emp_id'] = [
-                'required',
+                'nullable',
                 Rule::unique('employees')->where(function ($query) {
                     return $query->where('created_by', Auth::user()->creatorId());
                 })
@@ -114,7 +115,6 @@ class EmployeeController extends Controller
             $date = date("Y-m-d H:i:s");
             $default_language = DB::table('settings')->select('value')->where('name', 'default_language')->where('created_by', \Auth::user()->creatorId())->first();
 
-            // new company default language
             if ($default_language == null) {
                 $default_language = DB::table('settings')->select('value')->where('name', 'default_language')->first();
             }
@@ -187,7 +187,6 @@ class EmployeeController extends Controller
                     'email' => $request['email'],
                     'password' => Hash::make($request['password']),
                     'employee_id' => $this->employeeNumber(),
-                    'biometric_emp_id' => !empty($request['biometric_emp_id']) ? $request['biometric_emp_id'] : '',
                     'branch_id' => $request['branch_id'],
                     'department_id' => $request['department_id'],
                     'designation_id' => $request['designation_id'],
@@ -196,9 +195,9 @@ class EmployeeController extends Controller
                     'account_holder_name' => $request['account_holder_name'],
                     'account_number' => $request['account_number'],
                     'bank_name' => $request['bank_name'],
-                    'bank_identifier_code' => $request['bank_identifier_code'],
-                    'branch_location' => $request['branch_location'],
-                    'tax_payer_id' => $request['tax_payer_id'],
+                    'instagram' => $request['instagram'],
+                    'tiktok' => $request['tiktok'],
+                    'facebook' => $request['facebook'],
                     'created_by' => \Auth::user()->creatorId(),
                 ]
             );
@@ -260,6 +259,29 @@ class EmployeeController extends Controller
             return redirect()->back()->with('error', __('Permission denied.'));
         }
     }
+
+    public function storeFamilyMember(Request $request)
+    {
+      
+        $request->validate([
+            'employee_id'       => 'required|exists:employees,id',
+            'relationship_type' => 'required|string|max:191',
+            'name'              => 'required|string|max:191',
+            'address'           => 'nullable|string',
+            'phone_number'      => 'nullable|string|max:20',
+        ]);
+
+        FamilyMember::create([
+            'employee_id'       => $request->employee_id,
+            'relationship_type' => $request->relationship_type,
+            'name'              => $request->name,
+            'address'           => $request->address,
+            'phone_number'      => $request->phone_number,
+        ]);
+
+        return redirect()->back()->with('success', 'Data keluarga berhasil ditambahkan.');
+    }
+
 
     public function edit($id)
     {
@@ -461,12 +483,9 @@ class EmployeeController extends Controller
             $branches     = Branch::where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
             $departments  = Department::where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
             $designations = Designation::where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
-            $employee     = Employee::find($empId);
+            $employee     = Employee::with('familyMembers')->find($empId);
             $employeesId  = \Auth::user()->employeeIdFormat($employee->employee_id);
             $empId        = Crypt::decrypt($id);
-
-            //     $employee     = Employee::find($empId);
-            // $branch= Branch::where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
 
             return view('employee.show', compact('employee', 'employeesId', 'branches', 'departments', 'designations', 'documents'));
         } else {
@@ -639,7 +658,7 @@ class EmployeeController extends Controller
             $branches     = Branch::where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
             $departments  = Department::where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
             $designations = Designation::where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
-            $employee     = Employee::find($empId);
+            $employee     = Employee::with('familyMembers')->find($empId);
             if ($employee == null) {
                 $employee     = Employee::where('user_id', $empId)->first();
             }

@@ -374,6 +374,13 @@ Route::group(['middleware' => ['verified']], function () {
             'XSS',
         ]
     );
+    
+    Route::post('family', [App\Http\Controllers\EmployeeController::class, 'storeFamilyMember'])->name('family.store')->middleware(
+        [
+            'auth',
+            'XSS',
+        ]
+    );
 
     Route::delete('lastlogin/{id}', [EmployeeController::class, 'logindestroy'])->name('employee.logindestroy')->middleware(
         [

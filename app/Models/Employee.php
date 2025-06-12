@@ -36,6 +36,9 @@ class Employee extends Model
         'created_by',
         'office_phone',
         'domicile_address',
+        'instagram',
+        'facebook',
+        'tiktok',
     
     ];
 
@@ -165,6 +168,11 @@ class Employee extends Model
         $commission_json = json_encode($commissions);
 
         return $commission_json;
+    }
+
+    public function familyMembers()
+    {
+        return $this->hasMany(FamilyMember::class);
     }
 
     public static function loan($id)

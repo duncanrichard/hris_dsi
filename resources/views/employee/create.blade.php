@@ -50,16 +50,16 @@
                                         {!! Form::text('office_phone', old('office_phone'), ['class' => 'form-control', 'placeholder' => 'Tambah Nomor Telepon Kantor']) !!}
                                     </div>
                                     <div class="form-group col-md-6">
-                                        {!! Form::label('office_phone', __('Instagram'), ['class' => 'form-label']) !!}
-                                        {!! Form::text('office_phone', old('office_phone'), ['class' => 'form-control', 'placeholder' => 'Tambah Instagram']) !!}
+                                        {!! Form::label('instagram', __('Instagram'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('instagram', old('instagram'), ['class' => 'form-control', 'placeholder' => 'Tambah Instagram']) !!}
                                     </div>
                                     <div class="form-group col-md-6">
-                                        {!! Form::label('office_phone', __('Tiktok'), ['class' => 'form-label']) !!}
-                                        {!! Form::text('office_phone', old('office_phone'), ['class' => 'form-control', 'placeholder' => 'Tambah Tiktok']) !!}
+                                        {!! Form::label('tiktok', __('Tiktok'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('tiktok', old('tiktok'), ['class' => 'form-control', 'placeholder' => 'Tambah Tiktok']) !!}
                                     </div>
                                     <div class="form-group col-md-6">
-                                        {!! Form::label('office_phone', __('Facebook'), ['class' => 'form-label']) !!}
-                                        {!! Form::text('office_phone', old('office_phone'), ['class' => 'form-control', 'placeholder' => 'Tambah Facebook']) !!}
+                                        {!! Form::label('facebook', __('Facebook'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('facebook', old('facebook'), ['class' => 'form-control', 'placeholder' => 'Tambah Facebook']) !!}
                                     </div>
 
                                     <div class="form-group col-md-12">
@@ -166,14 +166,6 @@
                                             {{ Form::select('designation_id', $designations, null, ['class' => 'form-control', 'id' => 'designation_id', 'placeholder' => 'Select Designation', 'required' => 'required']) }}
                                         </div>
                                     </div>
-                                    <div class="form-group col-md-6">
-                                        {!! Form::label('biometric_emp_id', __('Employee Code'), ['class' => 'form-label']) !!}
-                                        {!! Form::text('biometric_emp_id', old('biometric_emp_id'), [
-                                            'class' => 'form-control',
-                                            'placeholder' => 'Enter Employee Code',
-                                            'required' => 'required'
-                                        ]) !!}
-                                    </div>
                                     <div class="form-group">
                                         {!! Form::label('company_doj', __('Company Date Of Joining'), ['class' => '  form-label']) !!}
                                         {{ Form::date('company_doj', null, ['class' => 'form-control current_date', 'required' => 'required', 'autocomplete' => 'off', 'placeholder' => 'Select company date of joining']) }}
@@ -257,27 +249,6 @@
                                         {!! Form::label('bank_name', __('Bank Name'), ['class' => 'form-label']) !!}
                                         {!! Form::text('bank_name', old('bank_name'), ['class' => 'form-control', 'placeholder' => 'Enter bank name']) !!}
 
-                                    </div>
-                                    <div class="form-group col-md-6">
-                                        {!! Form::label('bank_identifier_code', __('Bank Identifier Code'), ['class' => 'form-label']) !!}
-                                        {!! Form::text('bank_identifier_code', old('bank_identifier_code'), [
-                                            'class' => 'form-control',
-                                            'placeholder' => 'Enter bank identifier code',
-                                        ]) !!}
-                                    </div>
-                                    <div class="form-group col-md-6">
-                                        {!! Form::label('branch_location', __('Branch Location'), ['class' => 'form-label']) !!}
-                                        {!! Form::text('branch_location', old('branch_location'), [
-                                            'class' => 'form-control',
-                                            'placeholder' => 'Enter branch location',
-                                        ]) !!}
-                                    </div>
-                                    <div class="form-group col-md-6">
-                                        {!! Form::label('tax_payer_id', __('Tax Payer Id'), ['class' => 'form-label']) !!}
-                                        {!! Form::text('tax_payer_id', old('tax_payer_id'), [
-                                            'class' => 'form-control',
-                                            'placeholder' => 'Enter tax payer id',
-                                        ]) !!}
                                     </div>
                                 </div>
                             </div>

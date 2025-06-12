@@ -36,8 +36,28 @@
                                         {!! Form::text('name', null, ['class' => 'form-control', 'required' => 'required']) !!}
                                     </div>
                                     <div class="form-group col-md-6">
-                                        {!! Form::label('phone', __('Phone'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
-                                        {!! Form::text('phone', null, ['class' => 'form-control']) !!}
+                                        {!! Form::label('phone', __('Telepon Pribadi'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
+                                        {!! Form::text('phone', null, ['class' => 'form-control', 'required' => 'required']) !!}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('office_phone', __('Telepon Kantor'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('office_phone', null, ['class' => 'form-control']) !!}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('instagram', __('Instagram'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('instagram', null, ['class' => 'form-control']) !!}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('tiktok', __('Tiktok'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('tiktok', null, ['class' => 'form-control']) !!}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('facebook', __('Facebook'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('facebook', null, ['class' => 'form-control']) !!}
+                                    </div>
+                                    <div class="form-group col-md-12">
+                                        {!! Form::label('domicile_address', __('Alamat Domisili'), ['class' => 'form-label']) !!}
+                                        {!! Form::textarea('domicile_address', null, ['class' => 'form-control', 'rows' => 3]) !!}
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
@@ -69,7 +89,7 @@
                                 </div>
                                 <div class="form-group">
                                     {!! Form::label('address', __('Address'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
-                                    {!! Form::textarea('address', null, ['class' => 'form-control', 'rows' => 3]) !!}
+                                    {!! Form::textarea('address', null, ['class' => 'form-control', 'rows' => 3, 'required' => 'required']) !!}
                                 </div>
                                 @if (\Auth::user()->type == 'employee')
                                     <div class="float-end">
@@ -114,15 +134,7 @@
                                             </div>
                                         </div>
                                         <div class="form-group col-md-6">
-                                            {!! Form::label('biometric_emp_id', __('Employee Code'), ['class' => 'form-label']) !!}
-                                            {!! Form::text('biometric_emp_id', null, [
-                                                'class' => 'form-control',
-                                                'placeholder' => 'Enter Employee Code',
-                                                'required' => 'required'
-                                            ]) !!}
-                                        </div>
-                                        <div class="form-group col-md-6">
-                                            {!! Form::label('company_doj', 'Company Date Of Joining', ['class' => 'form-label']) !!}
+                                            {!! Form::label('company_doj', 'Tanggal Bergabung Perusahaan', ['class' => 'form-label']) !!}
                                             {!! Form::date('company_doj', null, [
                                                 'class' => 'form-control ',
                                                 'id' => 'data_picker2',
@@ -220,7 +232,6 @@
                                                             $logo = \App\Models\Utility::get_file('uploads/document/');
                                                             
                                                         @endphp
-                                                        {{-- <a href="#"><p class="{{ $document->id . '_filename' }} "></p></a> --}}
                                                         <img id="{{ 'blah' . $key }}"
                                                             src="{{ isset($employeedoc[$document->id]) && !empty($employeedoc[$document->id]) ? $logo . '/' . $employeedoc[$document->id] : '' }}"
                                                             width="50%" />
@@ -263,23 +274,82 @@
                                             {!! Form::text('bank_name', null, ['class' => 'form-control']) !!}
 
                                         </div>
-                                        <div class="form-group col-md-6">
-                                            {!! Form::label('bank_identifier_code', __('Bank Identifier Code'), ['class' => 'form-label']) !!}
-                                            {!! Form::text('bank_identifier_code', null, ['class' => 'form-control']) !!}
-                                        </div>
-                                        <div class="form-group col-md-6">
-                                            {!! Form::label('branch_location', __('Branch Location'), ['class' => 'form-label']) !!}
-                                            {!! Form::text('branch_location', null, ['class' => 'form-control']) !!}
-                                        </div>
-                                        <div class="form-group col-md-6">
-                                            {!! Form::label('tax_payer_id', __('Tax Payer Id'), ['class' => 'form-label']) !!}
-                                            {!! Form::text('tax_payer_id', null, ['class' => 'form-control']) !!}
-                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    
+                    {{-- ============================ AWAL BAGIAN DATA KELUARGA ============================ --}}
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between">
+                                    <h5>{{ __('Data Keluarga') }}</h5>
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#familyModal" class="btn btn-sm btn-primary">
+                                        <i class="ti ti-plus"></i> {{ __('Tambah Data Keluarga') }}
+                                    </a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>{{ __('Jenis Hubungan') }}</th>
+                                                    <th>{{ __('Nama') }}</th>
+                                                    <th>{{ __('Alamat') }}</th>
+                                                    <th>{{ __('Nomor HP') }}</th>
+                                                    <th width="20%">{{ __('Aksi') }}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {{-- Lakukan looping pada data keluarga dari controller --}}
+                                                @forelse ($employee->familyMembers as $member)
+                                                    <tr>
+                                                        <td>{{ $member->relationship_type }}</td>
+                                                        <td>{{ $member->name }}</td>
+                                                        <td>{{ $member->address }}</td>
+                                                        <td>{{ $member->phone_number }}</td>
+                                                        <td class="Action">
+                                                            <span>
+                                                                {{-- Tombol Edit: Functionality to be added via JS --}}
+                                                                <div class="action-btn bg-info ms-2">
+                                                                    <a href="#" class="mx-3 btn btn-sm d-inline-flex align-items-center"
+                                                                       data-bs-toggle="modal" data-bs-target="#familyModal"
+                                                                       data-url="{{-- URL for editing to be added --}}"
+                                                                       data-id="{{ $member->id }}" title="Edit">
+                                                                        <i class="ti ti-pencil text-white"></i>
+                                                                    </a>
+                                                                </div>
+                                                                {{-- Tombol Delete: Needs a route like 'family.destroy' --}}
+                                                                <div class="action-btn bg-danger ms-2">
+                                                                    {{-- This form needs a route like `family.destroy` --}}
+                                                                    {{-- {!! Form::open(['method' => 'DELETE', 'route' => ['family.destroy', $member->id], 'id' => 'delete-form-' . $member->id]) !!} --}}
+                                                                    <a href="#" class="mx-3 btn btn-sm d-inline-flex align-items-center bs-pass-para"
+                                                                       data-confirm="{{ __('Are You Sure?') . '|' . __('This action can not be undone. Do you want to continue?') }}"
+                                                                       data-confirm-yes="document.getElementById('delete-form-{{ $member->id }}').submit();"
+                                                                       title="Delete">
+                                                                        <i class="ti ti-trash text-white"></i>
+                                                                    </a>
+                                                                    {{-- {!! Form::close() !!} --}}
+                                                                </div>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                @empty
+                                                    <tr>
+                                                        <td colspan="5" class="text-center">{{ __('Belum ada data keluarga.') }}</td>
+                                                    </tr>
+                                                @endforelse
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {{-- ============================ AKHIR BAGIAN DATA KELUARGA ============================ --}}
+
                 @else
                     <div class="row">
                         <div class="col-md-6 ">
@@ -338,12 +408,6 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="info">
-                                                    <strong>{{ __('Bank Identifier Code') }}</strong>
-                                                    <span>{{ $employee->bank_identifier_code }}</span>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="info">
                                                     <strong>{{ __('Branch Location') }}</strong>
                                                     <span>{{ $employee->branch_location }}</span>
                                                 </div>
@@ -377,6 +441,55 @@
 @endsection
 
 @push('script-page')
+
+    {{-- Modal untuk Tambah/Edit Data Keluarga --}}
+    <div class="modal fade" id="familyModal" tabindex="-1" role="dialog" aria-labelledby="familyModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                {{-- Form action sudah diperbaiki mengarah ke route 'family.store' --}}
+                <form id="familyForm" action="{{ route('family.store') }}" method="POST">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="familyModalLabel">{{ __('Tambah Data Keluarga') }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        {{-- Hidden input untuk employee_id dan method (untuk edit) --}}
+                        <input type="hidden" name="employee_id" value="{{ $employee->id }}">
+                        <input type="hidden" name="_method" id="formMethod" value="POST">
+
+                        <div class="form-group">
+                            {{ Form::label('relationship_type', __('Jenis Hubungan'), ['class' => 'col-form-label']) }}
+                            {{ Form::select('relationship_type', [
+                                'Orang Tua' => 'Orang Tua',
+                                'Pasangan' => 'Pasangan',
+                                'Anak' => 'Anak',
+                                'Saudara' => 'Saudara',
+                                'Kerabat' => 'Kerabat'
+                            ], null, ['class' => 'form-control', 'required' => 'required', 'placeholder' => 'Pilih Hubungan']) }}
+                        </div>
+                        <div class="form-group">
+                            {{ Form::label('name', __('Nama'), ['class' => 'col-form-label']) }}
+                            {{ Form::text('name', null, ['class' => 'form-control', 'required' => 'required', 'placeholder' => 'Masukkan Nama Lengkap']) }}
+                        </div>
+                        <div class="form-group">
+                            {{ Form::label('address', __('Alamat'), ['class' => 'col-form-label']) }}
+                            {{ Form::textarea('address', null, ['class' => 'form-control', 'rows' => 3, 'placeholder' => 'Masukkan Alamat']) }}
+                        </div>
+                        <div class="form-group">
+                            {{ Form::label('phone_number', __('Nomor HP'), ['class' => 'col-form-label']) }}
+                            {{ Form::text('phone_number', null, ['class' => 'form-control', 'placeholder' => 'Masukkan Nomor HP']) }}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Tutup') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Simpan') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script type="text/javascript">
         function getDesignation(did) {
 
@@ -389,9 +502,6 @@
                 },
                 success: function(data) {
                     $('.designation_id').empty();
-                    // var emp_selct = ` <select class="form-control  designation_id" name="designation_id" id="choices-multiple"
-                //                         placeholder="Select Designation" >
-                //                         </select>`;
                     var emp_selct = `<select class="form-control designation_id" name="designation_id"
                                                  placeholder="Select Designation" required>
                                             </select>`;
@@ -424,9 +534,6 @@
                 },
                 success: function(data) {
                     $('#department_id').empty();
-                    // var emp_selct = ` <select class="form-control department_id" name="department_id" id="choices-multiple"
-                //                         placeholder="Select Department" >
-                //                         </select>`;
                     var emp_selct = `<select class="form-control select department_id" name="department_id"
                                             id="department_id" placeholder="Select Department" required>
                                         </select>`;

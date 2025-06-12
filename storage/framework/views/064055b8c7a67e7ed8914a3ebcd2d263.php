@@ -116,7 +116,13 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="info text-sm">
-                                        <strong class="font-bold"><?php echo e(__('Phone')); ?> :</strong>
+                                        <strong class="font-bold"><?php echo e(__('Telepon Kantor')); ?> :</strong>
+                                        <span><?php echo e($employee->office_phone); ?></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold"><?php echo e(__('Telepon Pribadi')); ?> :</strong>
                                         <span><?php echo e($employee->phone); ?></span>
                                     </div>
                                 </div>
@@ -128,14 +134,26 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="info text-sm">
-                                        <strong class="font-bold"><?php echo e(__('Salary Type')); ?> :</strong>
-                                        <span><?php echo e(!empty($employee->salaryType) ? $employee->salaryType->name : ''); ?></span>
+                                        <strong class="font-bold"><?php echo e(__('Alamat Domisili')); ?> :</strong>
+                                        <span><?php echo e($employee->domicile_address); ?></span>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="info text-sm">
-                                        <strong class="font-bold"><?php echo e(__('Basic Salary')); ?> :</strong>
-                                        <span><?php echo e($employee->salary); ?></span>
+                                        <strong class="font-bold"><?php echo e(__('Instagram')); ?> :</strong>
+                                        <span><?php echo e($employee->instagram); ?></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold"><?php echo e(__('Tiktok')); ?> :</strong>
+                                        <span><?php echo e($employee->tiktok); ?></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold"><?php echo e(__('Facebook')); ?> :</strong>
+                                        <span><?php echo e($employee->facebook); ?></span>
                                     </div>
                                 </div>
                             </div>
@@ -175,14 +193,6 @@
                                         <span><?php echo e(\Auth::user()->dateFormat($employee->company_doj)); ?></span>
                                     </div>
                                 </div>
-
-                                <div class="col-md-6">
-                                    <div class="info text-sm">
-                                        <strong class="font-bold"><?php echo e(__('Employee Code')); ?> :</strong>
-                                        <span><?php echo e(!empty($employee->biometric_emp_id) ? $employee->biometric_emp_id : ''); ?></span>
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
                     </div>
@@ -247,32 +257,53 @@
                                         <span><?php echo e($employee->bank_name); ?></span>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="info text-sm">
-                                        <strong class="font-bold"><?php echo e(__('Bank Identifier Code')); ?> :</strong>
-                                        <span><?php echo e($employee->bank_identifier_code); ?></span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="info text-sm">
-                                        <strong class="font-bold"><?php echo e(__('Branch Location')); ?> :</strong>
-                                        <span><?php echo e($employee->branch_location); ?></span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="info text-sm">
-                                        <strong class="font-bold"><?php echo e(__('Tax Payer Id')); ?> :</strong>
-                                        <span><?php echo e($employee->tax_payer_id); ?></span>
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><?php echo e(__('Data Keluarga')); ?></h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th><?php echo e(__('Jenis Hubungan')); ?></th>
+                                            <th><?php echo e(__('Nama')); ?></th>
+                                            <th><?php echo e(__('Alamat')); ?></th>
+                                            <th><?php echo e(__('Nomor HP')); ?></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php $__empty_1 = true; $__currentLoopData = $employee->familyMembers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $member): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                                            <tr>
+                                                <td><?php echo e($member->relationship_type); ?></td>
+                                                <td><?php echo e($member->name); ?></td>
+                                                <td><?php echo e($member->address); ?></td>
+                                                <td><?php echo e($member->phone_number); ?></td>
+                                            </tr>
+                                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                                            <tr>
+                                                <td colspan="4" class="text-center"><?php echo e(__('Belum ada data keluarga.')); ?></td>
+                                            </tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
         </div>
     </div>
 <?php $__env->stopSection(); ?>
-
 <?php echo $__env->make('layouts.admin', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH /Applications/MAMP/htdocs/erpgo/resources/views/employee/show.blade.php ENDPATH**/ ?>

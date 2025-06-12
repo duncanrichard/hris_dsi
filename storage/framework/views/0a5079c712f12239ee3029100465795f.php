@@ -127,90 +127,19 @@
                     <?php
                         $employee = App\Models\Employee::where('user_id', \Auth::user()->id)->first();
                     ?>
-                    <li class="dash-item dash-hasmenu <?php echo e(Request::segment(1) == 'employee' ? 'dash-trigger active' : ''); ?>">
-                        <a href="#!" class="dash-link">
-                            <span class="dash-micon"><i class="ti ti-user"></i></span>
-                            <span class="dash-mtext"><?php echo e(__('Employee')); ?></span>
-                            <span class="dash-arrow"><i data-feather="chevron-right"></i></span>
-                        </a>
-                        <ul class="dash-submenu">
-                            <li class="dash-item <?php echo e(Request::segment(1) == 'employee' ? 'active' : ''); ?>">
-                                <a class="dash-link"
-                                    href="<?php echo e(route('employee.show', \Illuminate\Support\Facades\Crypt::encrypt($employee->id))); ?>">
-                                    <?php echo e(__('Employee')); ?>
-
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Family1')); ?>
-
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Family2')); ?>
-
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Family3')); ?>
-
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Family4')); ?>
-
-                                </a>
-                            </li>
-                        </ul>
+                    <li class="dash-item <?php echo e(Request::segment(1) == 'employee' ? 'active' : ''); ?>">
+                        <a href="<?php echo e(route('employee.show', \Illuminate\Support\Facades\Crypt::encrypt($employee->id))); ?>"
+                            class="dash-link"><span class="dash-micon"><i class="ti ti-user"></i></span><span
+                                class="dash-mtext"><?php echo e(__('Employee')); ?></span></a>
                     </li>
                 <?php else: ?>
-                    <li class="dash-item dash-hasmenu <?php echo e(Request::segment(1) == 'employee' ? 'dash-trigger active' : ''); ?>">
-                        <a href="#!" class="dash-link">
-                            <span class="dash-micon"><i class="ti ti-user"></i></span>
-                            <span class="dash-mtext"><?php echo e(__('Employee')); ?></span>
-                            <span class="dash-arrow"><i data-feather="chevron-right"></i></span>
-                        </a>
-                        <ul class="dash-submenu">
-                            <li class="dash-item <?php echo e(Request::segment(1) == 'employee' ? 'active' : ''); ?>">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Employee')); ?>
-
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Family1')); ?>
-
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Family2')); ?>
-
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Family3')); ?>
-
-                                </a>
-                            </li>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('employee.index')); ?>">
-                                    <?php echo e(__('Family4')); ?>
-
-                                </a>
-                            </li>
-                        </ul>
+                    <li class="dash-item <?php echo e(Request::segment(1) == 'employee' ? 'active' : ''); ?>">
+                        <a href="<?php echo e(route('employee.index')); ?>" class="dash-link"><span class="dash-micon"><i
+                                    class="ti ti-user"></i></span><span
+                                class="dash-mtext"><?php echo e(__('Employee')); ?></span></a>
                     </li>
                 <?php endif; ?>
             <?php endif; ?>
-
-            <!-- employee-->
 
             <!-- payroll-->
             <?php if(Gate::check('Manage Set Salary') || Gate::check('Manage Pay Slip')): ?>

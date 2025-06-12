@@ -114,7 +114,13 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="info text-sm">
-                                        <strong class="font-bold">{{ __('Phone') }} :</strong>
+                                        <strong class="font-bold">{{ __('Telepon Kantor') }} :</strong>
+                                        <span>{{ $employee->office_phone }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold">{{ __('Telepon Pribadi') }} :</strong>
                                         <span>{{ $employee->phone }}</span>
                                     </div>
                                 </div>
@@ -126,14 +132,26 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="info text-sm">
-                                        <strong class="font-bold">{{ __('Salary Type') }} :</strong>
-                                        <span>{{ !empty($employee->salaryType) ? $employee->salaryType->name : '' }}</span>
+                                        <strong class="font-bold">{{ __('Alamat Domisili') }} :</strong>
+                                        <span>{{ $employee->domicile_address }}</span>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="info text-sm">
-                                        <strong class="font-bold">{{ __('Basic Salary') }} :</strong>
-                                        <span>{{ $employee->salary }}</span>
+                                        <strong class="font-bold">{{ __('Instagram') }} :</strong>
+                                        <span>{{ $employee->instagram }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold">{{ __('Tiktok') }} :</strong>
+                                        <span>{{ $employee->tiktok }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold">{{ __('Facebook') }} :</strong>
+                                        <span>{{ $employee->facebook }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -173,14 +191,6 @@
                                         <span>{{ \Auth::user()->dateFormat($employee->company_doj) }}</span>
                                     </div>
                                 </div>
-
-                                <div class="col-md-6">
-                                    <div class="info text-sm">
-                                        <strong class="font-bold">{{ __('Employee Code') }} :</strong>
-                                        <span>{{ !empty($employee->biometric_emp_id) ? $employee->biometric_emp_id : '' }}</span>
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
                     </div>
@@ -245,30 +255,52 @@
                                         <span>{{ $employee->bank_name }}</span>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="info text-sm">
-                                        <strong class="font-bold">{{ __('Bank Identifier Code') }} :</strong>
-                                        <span>{{ $employee->bank_identifier_code }}</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="info text-sm">
-                                        <strong class="font-bold">{{ __('Branch Location') }} :</strong>
-                                        <span>{{ $employee->branch_location }}</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="info text-sm">
-                                        <strong class="font-bold">{{ __('Tax Payer Id') }} :</strong>
-                                        <span>{{ $employee->tax_payer_id }}</span>
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {{-- ============================ AWAL BAGIAN DATA KELUARGA ============================ --}}
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>{{ __('Data Keluarga') }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>{{ __('Jenis Hubungan') }}</th>
+                                            <th>{{ __('Nama') }}</th>
+                                            <th>{{ __('Alamat') }}</th>
+                                            <th>{{ __('Nomor HP') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse ($employee->familyMembers as $member)
+                                            <tr>
+                                                <td>{{ $member->relationship_type }}</td>
+                                                <td>{{ $member->name }}</td>
+                                                <td>{{ $member->address }}</td>
+                                                <td>{{ $member->phone_number }}</td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="4" class="text-center">{{ __('Belum ada data keluarga.') }}</td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{-- ============================ AKHIR BAGIAN DATA KELUARGA ============================ --}}
+
         </div>
     </div>
 @endsection
