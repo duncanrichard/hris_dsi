@@ -21,7 +21,6 @@
     <div class="m-header main-logo">
         <a href="<?php echo e(route('dashboard')); ?>" class="b-brand">
             <!-- ========   change your logo hear   ============ -->
-            <!-- Menggunakan hardcode path untuk 2_dark_logo.png yang ada di storage/uploads/logo -->
             <img src="<?php echo e(asset('storage/uploads/logo/2_dark_logo.png')); ?>"
                 alt="HRIS PT. Derma Sembilan Indonesia Logo" class="logo logo-lg" style="height: 40px;">
         </a>
