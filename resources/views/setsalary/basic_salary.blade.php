@@ -9,10 +9,6 @@
             {{ Form::label('salary', __('Salary'), ['class' => 'col-form-label']) }}
             {{ Form::number('salary', null, ['class' => 'form-control ', 'required' => 'required']) }}
         </div>
-        <div class="form-group">
-            {{ Form::label('account_type', __('From Account*'), ['class' => 'col-form-label']) }}
-            {{ Form::select('account_type', $accounts, null, ['class' => 'form-control', 'required' => 'required']) }}
-        </div>
     </div>
 </div>
 <div class="modal-footer">

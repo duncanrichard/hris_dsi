@@ -21,14 +21,6 @@
             {{ Form::label('employee_name', __('Employee Name'),['class'=>'col-form-label']) }}
             {{ Form::select('employee_name', $employee,null, array('class' => 'form-control select2','required'=>'required')) }}
         </div>
-        <div class="col-md-6 form-group">
-            {{ Form::label('subject', __('Subject'),['class'=>'col-form-label']) }}
-            {{ Form::text('subject', '', array('class' => 'form-control','required'=>'required')) }}
-        </div>
-        <div class="col-md-6 form-group">
-            {{ Form::label('value', __('Value'),['class'=>'col-form-label']) }}
-            {{ Form::number('value', '', array('class' => 'form-control','required'=>'required','min' => '1')) }}
-        </div>
         <div class="col-md-6">
             <div class="form-group">
                 {{ Form::label('type', __('Type'),['class'=>'col-form-label']) }}
@@ -45,7 +37,7 @@
             {{ Form::date('start_date', null, array('class' => 'form-control current_date','required'=>'required')) }}
         </div>
         <div class="form-group col-md-6">
-            {{ Form::label('end_date', __('Due Date'),['class'=>'col-form-label']) }}
+            {{ Form::label('end_date', __('Tanggal Selesai'),['class'=>'col-form-label']) }}
             {{ Form::date('end_date', null, array('class' => 'form-control current_date','required'=>'required')) }}
         </div>
         <div class="col-md-12">

@@ -192,9 +192,11 @@
                         <li class="dash-item {{ Request::segment(1) == 'setsalary' ? 'active' : '-' }}">
                             <a class="dash-link" href="{{ route('setsalary.index') }}">{{ __('Set Salary') }}</a>
                         </li>
-                        <li class="dash-item">
-                            <a class="dash-link" href="{{ route('payslip.index') }}">{{ __('Payslip') }}</a>
-                        </li>
+                        <!--
+                            <li class="dash-item">
+                                <a class="dash-link" href="{{ route('payslip.index') }}">{{ __('Payslip') }}</a>
+                            </li>
+                        -->
 
                     </ul>
                 </li>
@@ -229,11 +231,13 @@
                             class="dash-mtext">{{ __('Timesheet') }}</span><span class="dash-arrow"><i
                                 data-feather="chevron-right"></i></span></a>
                     <ul class="dash-submenu">
-                        @can('Manage TimeSheet')
-                            <li class="dash-item">
-                                <a class="dash-link" href="{{ route('timesheet.index') }}">{{ __('Timesheet') }}</a>
-                            </li>
-                        @endcan
+                        <!--
+                            @can('Manage TimeSheet')
+                                <li class="dash-item">
+                                    <a class="dash-link" href="{{ route('timesheet.index') }}">{{ __('Timesheet') }}</a>
+                                </li>
+                            @endcan
+                        -->
                         @can('Manage Leave')
 
                             <li class="dash-item {{ Request::segment(1) == 'calender' ? ' active' : '' }}">
@@ -241,28 +245,30 @@
                             </li>
 
                         @endcan
-                        @can('Manage Attendance')
-                            <li class="dash-item dash-hasmenu">
-                                <a href="#!" class="dash-link"><span
-                                        class="dash-mtext">{{ __('Attendance') }}</span><span class="dash-arrow"><i
-                                            data-feather="chevron-right"></i></span></a>
-                                <ul class="dash-submenu">
-                                    <li class="dash-item">
-                                        <a class="dash-link"
-                                            href="{{ route('attendanceemployee.index') }}">{{ __('Marked Attendance') }}</a>
-                                    </li>
-                                    {{--
-                                        @can('Create Attendance')
+                        <!--
+                            @can('Manage Attendance')
+                                <li class="dash-item dash-hasmenu">
+                                    <a href="#!" class="dash-link"><span
+                                            class="dash-mtext">{{ __('Attendance') }}</span><span class="dash-arrow"><i
+                                                data-feather="chevron-right"></i></span></a>
+                                    <ul class="dash-submenu">
                                         <li class="dash-item">
                                             <a class="dash-link"
-                                                href="{{ route('attendanceemployee.bulkattendance') }}">{{ __('Bulk Attendance') }}</a>
+                                                href="{{ route('attendanceemployee.index') }}">{{ __('Marked Attendance') }}</a>
                                         </li>
-                                    @endcan
-                                    --}}
+                                        {{--
+                                            @can('Create Attendance')
+                                            <li class="dash-item">
+                                                <a class="dash-link"
+                                                    href="{{ route('attendanceemployee.bulkattendance') }}">{{ __('Bulk Attendance') }}</a>
+                                            </li>
+                                        @endcan
+                                        --}}
 
-                                </ul>
-                            </li>
-                        @endcan
+                                    </ul>
+                                </li>
+                            @endcan
+                        -->
                         {{--
                             @can('Manage Biometric Attendance')
 
@@ -380,15 +386,14 @@
                             class="dash-mtext">{{ __('Training') }}</span><span class="dash-arrow"><i
                                 data-feather="chevron-right"></i></span></a>
                     <ul class="dash-submenu">
-                        @can('Manage Training')
-                            <li class="dash-item {{ Request::segment(1) == 'training' ? ' active' : '' }}">
-                                <a class="dash-link" href="{{ route('training.index') }}">{{ __('Training List') }}</a>
-                            </li>
-                        @endcan
-
                         @can('Manage Trainer')
                             <li class="dash-item ">
                                 <a class="dash-link" href="{{ route('trainer.index') }}">{{ __('Trainer') }}</a>
+                            </li>
+                        @endcan
+                        @can('Manage Training')
+                            <li class="dash-item {{ Request::segment(1) == 'training' ? ' active' : '' }}">
+                                <a class="dash-link" href="{{ route('training.index') }}">{{ __('Training List') }}</a>
                             </li>
                         @endcan
                     </ul>
@@ -415,7 +420,7 @@
                         <span class="dash-micon">
                             <i class="ti ti-user-plus"></i>
                         </span>
-                        <span class="dash-mtext">{{ __('HR Admin Setup') }}</span>
+                        <span class="dash-mtext">{{ __('Pengaturan HR') }}</span>
                         <span class="dash-arrow">
                             <i data-feather="chevron-right"></i>
                         </span>
@@ -591,7 +596,7 @@
                 <li class="dash-item">
                     <a href="{{ route('account-assets.index') }}" class="dash-link"><span class="dash-micon"><i
                                 class="ti ti-medical-cross"></i></span><span
-                            class="dash-mtext">{{ __('Assets') }}</span></a>
+                            class="dash-mtext">{{ __('Aset Karyawan') }}</span></a>
                 </li>
             @endcan
 
@@ -697,50 +702,6 @@
                             class="dash-mtext">{{ __('Email Templates') }}</span></a>
                 </li>
             @endif
-            <!--report-->
-            <!-- @if (Gate::check('Manage Report'))
-<li class="dash-item dash-hasmenu">
-<a href="#!" class="dash-link"><span class="dash-micon"><i
-class="ti ti-list"></i></span><span
-class="dash-mtext">{{ __('Report') }}</span><span
-class="dash-arrow"><i data-feather="chevron-right"></i></span></a>
-<ul class="dash-submenu">
-@can('Manage Report')
-<li class="dash-item">
-<a class="dash-link"
-href="{{ route('report.income-expense') }}">{{ __('Income Vs Expense') }}</a>
-</li>
-
-<li class="dash-item">
-<a class="dash-link"
-href="{{ route('report.monthly.attendance') }}">{{ __('Monthly Attendance') }}</a>
-</li>
-
-<li class="dash-item">
-<a class="dash-link"
-href="{{ route('report.leave') }}">{{ __('Leave') }}</a>
-</li>
-
-
-<li class="dash-item">
-<a class="dash-link"
-href="{{ route('report.account.statement') }}">{{ __('Account Statement') }}</a>
-</li>
-
-
-
-<li class="dash-item">
-<a class="dash-link"
-href="{{ route('report.timesheet') }}">{{ __('Timesheet') }}</a>
-</li>
-@endcan
-
-
-</ul>
-</li>
-@endif -->
-
-
             <!--constant-->
             @if (Gate::check('Manage Department') ||
                     Gate::check('Manage Designation') ||

@@ -22,10 +22,6 @@
             {{ Form::select('allowance_option', $allowance_options, null, ['class' => 'form-control', 'required' => 'required', 'placeholder' => 'Select Allowance Option']) }}
         </div>
         <div class="form-group">
-            {{ Form::label('title', __('Title'), ['class' => 'col-form-label']) }}
-            {{ Form::text('title', null, ['class' => 'form-control', 'required' => 'required', 'placeholder' => 'Enter Title']) }}
-        </div>
-        <div class="form-group">
             {{ Form::label('type', __('Type'), ['class' => 'col-form-label']) }}
             {{ Form::select('type', $Allowancetypes, null, ['class' => 'form-control amount_type', 'required' => 'required']) }}
         </div>

@@ -24,6 +24,12 @@
         </div>
         <div class="col-md-6">
             <div class="form-group">
+                {{ Form::label('employee_id', __('Employee*'), ['class' => 'col-form-label']) }} {{-- TAMBAHAN: LABEL EMPLOYEE --}}
+                {{ Form::select('employee_id', $employees, null, ['class' => 'form-control select2', 'required' => 'required']) }} {{-- TAMBAHAN: SELECT EMPLOYEE DENGAN NILAI TERPILIH --}}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
                 {{ Form::label('goal_type', __('GoalTypes*'), ['class' => 'col-form-label']) }}
                 {{ Form::select('goal_type', $goalTypes, null, ['class' => 'form-control select2', 'required' => 'required']) }}
             </div>
@@ -38,12 +44,6 @@
             <div class="form-group">
                 {{ Form::label('end_date', __('End Date*'), ['class' => 'col-form-label']) }}
                 {{ Form::text('end_date', null, ['class' => 'form-control d_week','autocomplete'=>'off' ,'required' => 'required']) }}
-            </div>
-        </div>
-        <div class="col-md-12">
-            <div class="form-group">
-                {{ Form::label('subject', __('Subject*'), ['class' => 'col-form-label']) }}
-                {{ Form::text('subject', null, ['class' => 'form-control','placeholder'=>'Enter subject' ,'required' => 'required']) }}
             </div>
         </div>
         <div class="col-md-12">

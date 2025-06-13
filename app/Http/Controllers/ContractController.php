@@ -113,8 +113,8 @@ class ContractController extends Controller
                 $request->all(),
                 [
                     //    'name' => 'required|max:20',
-                    'subject' => 'required',
-                    'value' => 'required',
+                    'subject' => 'nullable',
+                    'value' => 'nullable',
                     'type' => 'required',
                     'start_date' => 'required',
                     'end_date' => 'required',
@@ -132,8 +132,8 @@ class ContractController extends Controller
 
             $contract              = new Contract();
             $contract->employee_name = $request->employee_name;
-            $contract->subject     = $request->subject;
-            $contract->value       = $request->value;
+            $contract->subject     = $request->employee_name;
+            $contract->value       = '';
             $contract->type        = $request->type;
             $contract->start_date  = $request->start_date;
             $contract->end_date    = $request->end_date;
@@ -246,8 +246,8 @@ class ContractController extends Controller
                     $request->all(),
                     [
                         //    'name' => 'required|max:20',
-                        'subject' => 'required',
-                        'value' => 'required',
+                        'subject' => 'nullable',
+                        'value' => 'nullable',
                         'type' => 'required',
                         'start_date' => 'required',
                         'end_date' => 'required',
@@ -263,8 +263,8 @@ class ContractController extends Controller
                 $date = explode(' to ', $request->date);
 
                 $contract->employee_name = $request->employee_name;
-                $contract->subject     = $request->subject;
-                $contract->value       = $request->value;
+                $contract->subject     = $request->employee_name;
+                $contract->value       = '';
                 $contract->type        = $request->type;
                 $contract->start_date  = $request->start_date;
                 $contract->end_date    = $request->end_date;
@@ -548,8 +548,8 @@ class ContractController extends Controller
                 $request->all(),
                 [
                     //    'name' => 'required|max:20',
-                    'subject' => 'required',
-                    'value' => 'required',
+                    'subject' => 'nullable',
+                    'value' => 'nullable',
                     'type' => 'required',
                     'start_date' => 'required',
                     'end_date' => 'required',
@@ -566,8 +566,8 @@ class ContractController extends Controller
 
             $contract                    = new Contract();
             $contract->employee_name     = $request->employee_name;
-            $contract->subject           = $request->subject;
-            $contract->value             = $request->value;
+            $contract->subject           = $request->employee_name;
+            $contract->value             = '';
             $contract->type              = $request->type;
             $contract->start_date        = $request->start_date;
             $contract->end_date          = $request->end_date;

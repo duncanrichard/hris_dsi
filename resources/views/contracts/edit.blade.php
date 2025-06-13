@@ -26,10 +26,6 @@
             {{ Form::text('subject', null, ['class' => 'form-control', 'required' => 'required']) }}
         </div>
         <div class="col-md-6 form-group">
-            {{ Form::label('value', __('Value'), ['class' => 'col-form-label']) }}
-            {{ Form::number('value', null, ['class' => 'form-control', 'required' => 'required', 'min' => '1']) }}
-        </div>
-        <div class="col-md-6 form-group">
             {{ Form::label('type', __('Type'), ['class' => 'col-form-label']) }}
             {{ Form::select('type', $contractType, null, ['class' => 'form-control select2', 'required' => 'required']) }}
         </div>

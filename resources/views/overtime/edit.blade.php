@@ -18,7 +18,7 @@
     <div class="row">
         <div class="col-md-12">
             <div class="form-group">
-                {{ Form::label('title', __('Title'), ['class' => 'col-form-label']) }}
+                {{ Form::label('title', __('Nama Lembur'), ['class' => 'col-form-label']) }}
                 {{ Form::text('title', null, ['class' => 'form-control ', 'required' => 'required','placeholder'=>'Enter Title']) }}
             </div>
         </div>
@@ -30,13 +30,13 @@
         </div>
         <div class="col-md-4">
             <div class="form-group">
-                {{ Form::label('hours', __('Hours'), ['class' => 'col-form-label']) }}
+                {{ Form::label('hours', __('Total Jam'), ['class' => 'col-form-label']) }}
                 {{ Form::number('hours', null, ['class' => 'form-control ', 'required' => 'required','step' => '0.01']) }}
             </div>
         </div>
         <div class="col-md-4">
             <div class="form-group">
-                {{ Form::label('rate', __('Rate'), ['class' => 'col-form-label']) }}
+                {{ Form::label('rate', __('Gaji Per Jam'), ['class' => 'col-form-label']) }}
                 {{ Form::number('rate', null, ['class' => 'form-control ', 'required' => 'required','step' => '0.01']) }}
             </div>
         </div>

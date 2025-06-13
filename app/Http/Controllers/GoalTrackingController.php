@@ -19,11 +19,17 @@ class GoalTrackingController extends Controller
             if($user->type == 'employee')
             {
                 $employee      = Employee::where('user_id', $user->id)->first();
-                $goalTrackings = GoalTracking::where('created_by', '=', \Auth::user()->creatorId())->where('branch', $employee->branch_id)->get();
+                $goalTrackings = GoalTracking::where('created_by', '=', \Auth::user()->creatorId())
+                               ->where('branch', $employee->branch_id)
+                               ->where('employee_id', $employee->id) 
+                               ->with('goalType', 'employee', 'branches')
+                               ->get();
             }
             else
             {
-                $goalTrackings = GoalTracking::where('created_by', '=', \Auth::user()->creatorId())->with('goalType')->get();
+                $goalTrackings = GoalTracking::where('created_by', '=', \Auth::user()->creatorId())
+                               ->with('goalType', 'employee', 'branches') 
+                               ->get();
             }
 
             return view('goaltracking.index', compact('goalTrackings'));
@@ -39,13 +45,13 @@ class GoalTrackingController extends Controller
     {
         if(\Auth::user()->can('Create Goal Tracking'))
         {
-
             $brances = Branch::where('created_by', '=', \Auth::user()->creatorId())->get()->pluck('name', 'id');
             $brances->prepend('Select Branch', '');
             $goalTypes = GoalType::where('created_by', '=', \Auth::user()->creatorId())->get()->pluck('name', 'id');
             $goalTypes->prepend('Select Goal Type', '');
-
-            return view('goaltracking.create', compact('brances', 'goalTypes'));
+            $employees = Employee::where('created_by', '=', \Auth::user()->creatorId())->get()->pluck('name', 'id');
+            $employees->prepend('Select Employee', '');
+            return view('goaltracking.create', compact('brances', 'goalTypes', 'employees'));
         }
         else
         {
@@ -65,7 +71,7 @@ class GoalTrackingController extends Controller
                                    'goal_type' => 'required',
                                    'start_date' => 'required',
                                    'end_date' => 'required|after_or_equal:start_date',
-                                   'subject' => 'required', 
+                                   'subject' => 'nullable', 
                                ] 
             );
             if($validator->fails())
@@ -80,7 +86,7 @@ class GoalTrackingController extends Controller
             $goalTracking->goal_type          = $request->goal_type;
             $goalTracking->start_date         = $request->start_date;
             $goalTracking->end_date           = $request->end_date;
-            $goalTracking->subject            = $request->subject;
+            $goalTracking->subject            = $request->employee_id;
             $goalTracking->target_achievement = $request->target_achievement;
             $goalTracking->description        = $request->description;
             $goalTracking->created_by         = \Auth::user()->creatorId();
@@ -111,15 +117,19 @@ class GoalTrackingController extends Controller
             $goalTypes = GoalType::where('created_by', '=', \Auth::user()->creatorId())->get()->pluck('name', 'id');
             $goalTypes->prepend('Select Goal Type', '');
 
+            $employees = Employee::where('created_by', '=', \Auth::user()->creatorId())->get()->pluck('name', 'id');
+            $employees->prepend('Select Employee', '');
+
             $status = GoalTracking::$status;
 
-            return view('goaltracking.edit', compact('brances', 'goalTypes', 'goalTracking', 'status'));
+            return view('goaltracking.edit', compact('brances', 'goalTypes', 'goalTracking', 'status', 'employees'));
         }
         else
         {
             return redirect()->back()->with('error', __('Permission denied.'));
         }
     }
+
 
 
     public function update(Request $request, $id)
@@ -133,7 +143,7 @@ class GoalTrackingController extends Controller
                                    'goal_type' => 'required',
                                    'start_date' => 'required',
                                    'end_date' => 'required',
-                                   'subject' => 'required',
+                                   'subject' => 'nullable',
                                ]
             );
             if($validator->fails())
@@ -147,7 +157,7 @@ class GoalTrackingController extends Controller
             $goalTracking->goal_type          = $request->goal_type;
             $goalTracking->start_date         = $request->start_date;
             $goalTracking->end_date           = $request->end_date;
-            $goalTracking->subject            = $request->subject;
+            $goalTracking->subject            = $request->employee_id;
             $goalTracking->target_achievement = $request->target_achievement;
             $goalTracking->status             = $request->status;
             $goalTracking->progress           = $request->progress;

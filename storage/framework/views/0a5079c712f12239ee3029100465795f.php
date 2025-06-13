@@ -21,11 +21,10 @@
     <div class="m-header main-logo">
         <a href="<?php echo e(route('dashboard')); ?>" class="b-brand">
             <!-- ========   change your logo hear   ============ -->
-            <img src="<?php echo e(asset('storage/uploads/logo/2_dark_logo.png')); ?>"
-                alt="HRIS PT. Derma Sembilan Indonesia Logo" class="logo logo-lg" style="height: 40px;">
+            <img src="<?php echo e($logo . (isset($company_logo) && !empty($company_logo) ? $company_logo . '?' . time() : 'logo-dark.png' . '?' . time())); ?>"
+                alt="<?php echo e(config('app.name', 'HRMGo')); ?>" class="logo logo-lg" style="height: 40px;">
         </a>
     </div>
-
     <div class="navbar-content">
         <ul class="dash-navbar">
 
@@ -163,9 +162,11 @@
                         <li class="dash-item <?php echo e(Request::segment(1) == 'setsalary' ? 'active' : '-'); ?>">
                             <a class="dash-link" href="<?php echo e(route('setsalary.index')); ?>"><?php echo e(__('Set Salary')); ?></a>
                         </li>
-                        <li class="dash-item">
-                            <a class="dash-link" href="<?php echo e(route('payslip.index')); ?>"><?php echo e(__('Payslip')); ?></a>
-                        </li>
+                        <!--
+                            <li class="dash-item">
+                                <a class="dash-link" href="<?php echo e(route('payslip.index')); ?>"><?php echo e(__('Payslip')); ?></a>
+                            </li>
+                        -->
 
                     </ul>
                 </li>
@@ -200,11 +201,13 @@
                             class="dash-mtext"><?php echo e(__('Timesheet')); ?></span><span class="dash-arrow"><i
                                 data-feather="chevron-right"></i></span></a>
                     <ul class="dash-submenu">
-                        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage TimeSheet')): ?>
-                            <li class="dash-item">
-                                <a class="dash-link" href="<?php echo e(route('timesheet.index')); ?>"><?php echo e(__('Timesheet')); ?></a>
-                            </li>
-                        <?php endif; ?>
+                        <!--
+                            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage TimeSheet')): ?>
+                                <li class="dash-item">
+                                    <a class="dash-link" href="<?php echo e(route('timesheet.index')); ?>"><?php echo e(__('Timesheet')); ?></a>
+                                </li>
+                            <?php endif; ?>
+                        -->
                         <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage Leave')): ?>
 
                             <li class="dash-item <?php echo e(Request::segment(1) == 'calender' ? ' active' : ''); ?>">
@@ -212,21 +215,23 @@
                             </li>
 
                         <?php endif; ?>
-                        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage Attendance')): ?>
-                            <li class="dash-item dash-hasmenu">
-                                <a href="#!" class="dash-link"><span
-                                        class="dash-mtext"><?php echo e(__('Attendance')); ?></span><span class="dash-arrow"><i
-                                            data-feather="chevron-right"></i></span></a>
-                                <ul class="dash-submenu">
-                                    <li class="dash-item">
-                                        <a class="dash-link"
-                                            href="<?php echo e(route('attendanceemployee.index')); ?>"><?php echo e(__('Marked Attendance')); ?></a>
-                                    </li>
-                                    
+                        <!--
+                            <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage Attendance')): ?>
+                                <li class="dash-item dash-hasmenu">
+                                    <a href="#!" class="dash-link"><span
+                                            class="dash-mtext"><?php echo e(__('Attendance')); ?></span><span class="dash-arrow"><i
+                                                data-feather="chevron-right"></i></span></a>
+                                    <ul class="dash-submenu">
+                                        <li class="dash-item">
+                                            <a class="dash-link"
+                                                href="<?php echo e(route('attendanceemployee.index')); ?>"><?php echo e(__('Marked Attendance')); ?></a>
+                                        </li>
+                                        
 
-                                </ul>
-                            </li>
-                        <?php endif; ?>
+                                    </ul>
+                                </li>
+                            <?php endif; ?>
+                        -->
                         
 
                     </ul>
@@ -278,15 +283,14 @@
                             class="dash-mtext"><?php echo e(__('Training')); ?></span><span class="dash-arrow"><i
                                 data-feather="chevron-right"></i></span></a>
                     <ul class="dash-submenu">
-                        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage Training')): ?>
-                            <li class="dash-item <?php echo e(Request::segment(1) == 'training' ? ' active' : ''); ?>">
-                                <a class="dash-link" href="<?php echo e(route('training.index')); ?>"><?php echo e(__('Training List')); ?></a>
-                            </li>
-                        <?php endif; ?>
-
                         <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage Trainer')): ?>
                             <li class="dash-item ">
                                 <a class="dash-link" href="<?php echo e(route('trainer.index')); ?>"><?php echo e(__('Trainer')); ?></a>
+                            </li>
+                        <?php endif; ?>
+                        <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage Training')): ?>
+                            <li class="dash-item <?php echo e(Request::segment(1) == 'training' ? ' active' : ''); ?>">
+                                <a class="dash-link" href="<?php echo e(route('training.index')); ?>"><?php echo e(__('Training List')); ?></a>
                             </li>
                         <?php endif; ?>
                     </ul>
@@ -313,7 +317,7 @@
                         <span class="dash-micon">
                             <i class="ti ti-user-plus"></i>
                         </span>
-                        <span class="dash-mtext"><?php echo e(__('HR Admin Setup')); ?></span>
+                        <span class="dash-mtext"><?php echo e(__('Pengaturan HR')); ?></span>
                         <span class="dash-arrow">
                             <i data-feather="chevron-right"></i>
                         </span>
@@ -479,7 +483,7 @@
                 <li class="dash-item">
                     <a href="<?php echo e(route('account-assets.index')); ?>" class="dash-link"><span class="dash-micon"><i
                                 class="ti ti-medical-cross"></i></span><span
-                            class="dash-mtext"><?php echo e(__('Assets')); ?></span></a>
+                            class="dash-mtext"><?php echo e(__('Aset Karyawan')); ?></span></a>
                 </li>
             <?php endif; ?>
 
@@ -577,50 +581,6 @@
                             class="dash-mtext"><?php echo e(__('Email Templates')); ?></span></a>
                 </li>
             <?php endif; ?>
-            <!--report-->
-            <!-- <?php if(Gate::check('Manage Report')): ?>
-<li class="dash-item dash-hasmenu">
-<a href="#!" class="dash-link"><span class="dash-micon"><i
-class="ti ti-list"></i></span><span
-class="dash-mtext"><?php echo e(__('Report')); ?></span><span
-class="dash-arrow"><i data-feather="chevron-right"></i></span></a>
-<ul class="dash-submenu">
-<?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('Manage Report')): ?>
-<li class="dash-item">
-<a class="dash-link"
-href="<?php echo e(route('report.income-expense')); ?>"><?php echo e(__('Income Vs Expense')); ?></a>
-</li>
-
-<li class="dash-item">
-<a class="dash-link"
-href="<?php echo e(route('report.monthly.attendance')); ?>"><?php echo e(__('Monthly Attendance')); ?></a>
-</li>
-
-<li class="dash-item">
-<a class="dash-link"
-href="<?php echo e(route('report.leave')); ?>"><?php echo e(__('Leave')); ?></a>
-</li>
-
-
-<li class="dash-item">
-<a class="dash-link"
-href="<?php echo e(route('report.account.statement')); ?>"><?php echo e(__('Account Statement')); ?></a>
-</li>
-
-
-
-<li class="dash-item">
-<a class="dash-link"
-href="<?php echo e(route('report.timesheet')); ?>"><?php echo e(__('Timesheet')); ?></a>
-</li>
-<?php endif; ?>
-
-
-</ul>
-</li>
-<?php endif; ?> -->
-
-
             <!--constant-->
             <?php if(Gate::check('Manage Department') ||
                     Gate::check('Manage Designation') ||

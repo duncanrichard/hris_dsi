@@ -538,21 +538,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-3 ">
-                                                    <div class="col switch-width">
-                                                        <div class="form-group ml-2 mr-3">
-                                                            {{ Form::label('SITE_RTL', __('Enable RTL'), ['class' => 'col-form-label']) }}
-                                                            <div class="custom-control custom-switch">
-                                                                <input type="checkbox" data-toggle="switchbutton"
-                                                                    data-onstyle="primary" class="" name="SITE_RTL"
-                                                                    id="SITE_RTL"
-                                                                    {{ \App\Models\Utility::getValByName('SITE_RTL') == 'on' ? 'checked="checked"' : '' }}>
-                                                                <label class="custom-control-label mb-1"
-                                                                    for="SITE_RTL"></label>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                      
 
                                                 <div class="col-sm-3 ">
                                                     <div class="col switch-width">

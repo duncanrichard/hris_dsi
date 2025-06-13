@@ -153,15 +153,6 @@
             target: '#useradd-sidenav',
             offset: 300
         })
-
-        // $('.themes-color-change').on('click', function() {
-        //     var color_val = $(this).data('value');
-        //     $('.theme-color').prop('checked', false);
-        //     $('.themes-color-change').removeClass('active_color');
-        //     $(this).addClass('active_color');
-        //     $(`input[value=${color_val}]`).prop('checked', true);
-
-        // });
     </script>
     <script>
         document.getElementById('company_logo').onchange = function() {
@@ -212,7 +203,7 @@
                                 class="list-group-item list-group-item-action border-0">{{ __('Email Notification Settings') }}
                                 <div class="float-end"><i class="ti ti-chevron-right"></i></div>
                             </a>
-                            {{--
+                            <!--
                                 @if (Auth::user()->type == 'company')
                                     <a href="#zoom-meeting-settings" id="zoom-meeting-tab"
                                         class="list-group-item list-group-item-action border-0">{{ __('Zoom Meeting Settings') }}
@@ -233,7 +224,7 @@
                                         <div class="float-end"><i class="ti ti-chevron-right"></i></div>
                                     </a>
                                 @endif
-                            --}}
+                            -->
                             <a href="#offer-letter-settings" id="offer-letter-tab"
                                 class="list-group-item list-group-item-action border-0">{{ __('Offer Letter Settings') }}
                                 <div class="float-end"><i class="ti ti-chevron-right"></i></div>
@@ -410,21 +401,6 @@
                                                 </select>
                                             </div>
 
-                                            <div class="col-3 ">
-                                                <div class="col switch-width">
-                                                    <div class="form-group ml-2 mr-3">
-                                                        {{ Form::label('SITE_RTL', __('Enable RTL'), ['class' => 'col-form-label']) }}
-                                                        <div class="custom-control custom-switch">
-                                                            <input type="checkbox" data-toggle="switchbutton"
-                                                                data-onstyle="primary" class="" name="SITE_RTL"
-                                                                id="SITE_RTL"
-                                                                {{ $SITE_RTL == 'on' ? 'checked="checked"' : '' }}>
-                                                            <label class="custom-control-label mb-1"
-                                                                for="SITE_RTL"></label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
                                             <h5 class="mt-3 mb-3">{{ __('Theme Customizer') }}</h5>
                                             <div class="col-12">
                                                 <div class="pct-body">
@@ -639,12 +615,9 @@
                                             <option value="g:i A"
                                                 @if (@$settings['site_time_format'] == 'g:i A') selected="selected" @endif>
                                                 10:30 PM</option>
-                                            <option value="g:i a"
-                                                @if (@$settings['site_time_format'] == 'g:i a') selected="selected" @endif>
-                                                10:30 pm</option>
                                             <option value="H:i"
                                                 @if (@$settings['site_time_format'] == 'H:i') selected="selected" @endif>
-                                                22:30 am</option>
+                                                22:30 </option>
                                         </select>
                                     </div>
 
@@ -914,14 +887,16 @@
                                         @enderror
 
                                     </div>
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="ip_restrict">{{ __('Ip Restrict') }}</label>
-                                        <div class="custom-control custom-switch mt-3">
-                                            <input type="checkbox" class=" form-check-input" data-toggle="switchbutton"
-                                                data-onstyle="primary" name="ip_restrict" id="ip_restrict"
-                                                {{ $settings['ip_restrict'] == 'on' ? 'checked="checked"' : '' }}>
+                                    <!--
+                                        <div class="form-group col-md-4">
+                                            <label class="" for="ip_restrict">{{ __('Ip Restrict') }}</label>
+                                            <div class="custom-control custom-switch mt-3">
+                                                <input type="checkbox" class=" form-check-input" data-toggle="switchbutton"
+                                                    data-onstyle="primary" name="ip_restrict" id="ip_restrict"
+                                                    {{ $settings['ip_restrict'] == 'on' ? 'checked="checked"' : '' }}>
+                                            </div>
                                         </div>
-                                    </div>
+                                    -->
 
                                 </div>
                             </div>
@@ -1037,6 +1012,8 @@
                         {{ Form::close() }}
                     </div>
 
+                    <!--
+
                     <div class="" id="ip-restriction-settings">
                         <div class="card">
                             <div class="card-header d-flex justify-content-between">
@@ -1103,8 +1080,7 @@
                             </div>
                         </div>
                     </div>
-
-
+                   
                     @if (Auth::user()->type == 'company')
                         <div class="" id="zoom-meeting-settings">
                             <div class="card">
@@ -1530,6 +1506,8 @@
                             </div>
                         </div>
                     @endif
+
+                     -->
                     <div class="" id="offer-letter-settings">
                         <div class="card">
                             <div class="card-header d-flex justify-content-between">

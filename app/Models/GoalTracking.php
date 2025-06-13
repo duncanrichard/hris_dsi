@@ -26,6 +26,10 @@ class GoalTracking extends Model
     {
         return $this->hasOne('App\Models\Branch', 'id', 'branch');
     }
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class, 'subject', 'id');
+    }
 
     public static $status = [
         'Not Started',

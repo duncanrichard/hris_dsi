@@ -30,7 +30,6 @@ class AllowanceController extends Controller
                 $request->all(), [
                                    'employee_id' => 'required',
                                    'allowance_option' => 'required',
-                                   'title' => 'required',
                                    'amount' => 'required',
                                    'type' => 'required',
                                ]
@@ -44,7 +43,7 @@ class AllowanceController extends Controller
             $allowance                   = new Allowance();
             $allowance->employee_id      = $request->employee_id;
             $allowance->allowance_option = $request->allowance_option;
-            $allowance->title            = $request->title;
+            $allowance->title = 'Tunjangan';
             $allowance->amount           = $request->amount;
             $allowance->type             = $request->type;
             $allowance->created_by       = \Auth::user()->creatorId();

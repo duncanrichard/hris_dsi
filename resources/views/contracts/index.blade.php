@@ -26,70 +26,71 @@
     <div class="row">
         <div class='col-xl-12'>
             <div class="row">
-                <div class="col-xl-3">
-                    <div class="card comp-card">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col">
-                                    <h6 class="m-b-20">{{ __('Total Contracts') }}</h6>
-                                    <h3 class="text-primary">{{ $cnt_contract['total'] }}</h3>
-                                </div>
-                                <div class="col-auto">
-                                    <i class="fas fa-handshake bg-success text-white"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-3">
-                    <div class="card comp-card">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col">
-                                    <h6 class="m-b-20">{{ __('This Month Total Contracts') }}</h6>
-                                    <h3 class="text-info">{{ $cnt_contract['this_month'] }}</h3>
-                                </div>
-                                <div class="col-auto">
-                                    <i class="fas fa-handshake bg-info text-white"></i>
+                <!--
+                    <div class="col-xl-3">
+                        <div class="card comp-card">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h6 class="m-b-20">{{ __('Total Contracts') }}</h6>
+                                        <h3 class="text-primary">{{ $cnt_contract['total'] }}</h3>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-handshake bg-success text-white"></i>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="col-xl-3">
-                    <div class="card comp-card">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col">
-                                    <h6 class="m-b-20">{{ __('This Week Total Contracts') }}</h6>
-                                    <h3 class="text-warning">{{ $cnt_contract['this_week'] }}</h3>
-                                </div>
-                                <div class="col-auto">
-                                    <i class="fas fa-handshake bg-warning text-white"></i>
+                    <div class="col-xl-3">
+                        <div class="card comp-card">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h6 class="m-b-20">{{ __('This Month Total Contracts') }}</h6>
+                                        <h3 class="text-info">{{ $cnt_contract['this_month'] }}</h3>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-handshake bg-info text-white"></i>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="col-xl-3">
-                    <div class="card comp-card">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col">
-                                    <h6 class="m-b-20">{{ __('Last 30 Days Total Contracts') }}</h6>
-                                    <h3 class="text-danger">{{ $cnt_contract['last_30days'] }}</h3>
-                                </div>
-                                <div class="col-auto">
-                                    <i class="fas fa-handshake bg-danger text-white"></i>
+                    <div class="col-xl-3">
+                        <div class="card comp-card">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h6 class="m-b-20">{{ __('This Week Total Contracts') }}</h6>
+                                        <h3 class="text-warning">{{ $cnt_contract['this_week'] }}</h3>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-handshake bg-warning text-white"></i>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
+                    <div class="col-xl-3">
+                        <div class="card comp-card">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h6 class="m-b-20">{{ __('Last 30 Days Total Contracts') }}</h6>
+                                        <h3 class="text-danger">{{ $cnt_contract['last_30days'] }}</h3>
+                                    </div>
+                                    <div class="col-auto">
+                                        <i class="fas fa-handshake bg-danger text-white"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                -->
                 <div class="col-xl-12">
                     <div class="card table-card">
                         <div class="card-header card-body table-border-style">
@@ -100,7 +101,6 @@
                                             <th width="60px">{{ __('#') }}</th>
                                             <th>{{ __('Employee Name') }}</th>
                                             <th>{{ __('subject') }}</th>
-                                            <th>{{ __('Value') }}</th>
                                             <th>{{ __('Type') }}</th>
                                             <th>{{ __('Start Date') }}</th>
                                             <th>{{ __('End Date') }}</th>
@@ -121,7 +121,6 @@
                                                 </td>
                                                 <td>{{ $contract->employee->name }}</td>
                                                 <td>{{ $contract->subject }}</td>
-                                                <td>{{ Auth::user()->priceFormat($contract->value) }}</td>
                                                 <td>{{ $contract->contract_type->name }}</td>
                                                 <td>{{ Auth::user()->dateFormat($contract->start_date) }}</td>
                                                 <td>{{ Auth::user()->dateFormat($contract->end_date) }}</td>

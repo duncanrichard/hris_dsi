@@ -41,7 +41,7 @@ $profile=\App\Models\Utility::get_file('uploads/avatar/');
                     <table class="table" id="pc-dt-simple">
                         <thead>
                             <tr>
-                                <th> {{ __('Name') }}</th>
+                                <th> {{ __('Nama Aset') }}</th>
                                 <th>{{ __('Employee') }}</th>
                                 <th> {{ __('Purchase Date') }}</th>
                                 <th> {{ __('Support Until') }}</th>
@@ -57,21 +57,20 @@ $profile=\App\Models\Utility::get_file('uploads/avatar/');
                                 <tr>
                                     <td>{{ $asset->name }}</td>
                                     <td>
-                                        <div class="avatar-group">
-                                            @foreach($asset->users($asset->employee_id) as $user)
-                                                <a href="#" class="avatar rounded-circle avatar-sm avatar-group">
-                                                    <img alt="" @if(!empty($user->avatar)) src="{{$profile.'/'.$user->avatar}}" @else src="{{asset('/storage/uploads/avatar/avatar.png')}}" @endif data-original-title="{{(!empty($user)?$user->name:'')}}" data-bs-toggle="tooltip" height="30px" width="30px" style="border-radius:50%                " data-original-title="{{(!empty($user)?$user->name:'')}}" class="">
-                                                </a>
-                                            @endforeach
-                                        </div>
-                                    
+                                        @php
+                                            $employeeNames = [];
+                                            foreach($asset->users($asset->employee_id) as $employee) {
+                                                $employeeNames[] = $employee->name; // Ambil nama dari objek Employee
+                                            }
+                                        @endphp
+                                        {{ implode(', ', $employeeNames) }} {{-- Menampilkan nama yang dipisahkan koma --}}
                                     </td>
                                     {{--  <td><img src="{{ $profile .'avatar.png' }}" alt="" height="30px" width="30px"></td>  --}}
                                     <td>{{ \Auth::user()->dateFormat($asset->purchase_date) }}
                                     </td>
                                     <td>
                                         {{ \Auth::user()->dateFormat($asset->supported_date) }}</td>
-                                    <td>{{ \Auth::user()->priceFormat($asset->amount) }}</td>
+                                    <td>{{ $asset->amount }}</td>
                                     <td>{{ $asset->description }}</td>
                                     <td class="Action">
                                         <span>

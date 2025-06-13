@@ -62,7 +62,7 @@ class LeaveController extends Controller
                     'leave_type_id' => 'required',
                     'start_date' => 'required',
                     'end_date' => 'required',
-                    'leave_reason' => 'required',
+                    'leave_reason' => 'nullable',
                     'remark' => 'required',
                 ]
             );
@@ -95,14 +95,14 @@ class LeaveController extends Controller
 
             $total_leave_days = !empty($startDate->diff($endDate)) ? $startDate->diff($endDate)->days : 0;
 
-            $return = $leave_type->days - $leaves_used;
-            if ($total_leave_days > $return) {
-                return redirect()->back()->with('error', __('You are not eligible for leave.'));
-            }
+            // $return = $leave_type->days - $leaves_used;
+            // if ($total_leave_days > $return) {
+            //     return redirect()->back()->with('error', __('You are not eligible for leave.'));
+            // }
 
-            if (!empty($leaves_pending) && $leaves_pending + $total_leave_days > $return) {
-                return redirect()->back()->with('error', __('Multiple leave entry is pending.'));
-            }
+            // if (!empty($leaves_pending) && $leaves_pending + $total_leave_days > $return) {
+            //     return redirect()->back()->with('error', __('Multiple leave entry is pending.'));
+            // }
 
             if ($leave_type->days >= $total_leave_days) {
 
@@ -117,7 +117,7 @@ class LeaveController extends Controller
                 $leave->start_date       = $request->start_date;
                 $leave->end_date         = $request->end_date;
                 $leave->total_leave_days = $total_leave_days;
-                $leave->leave_reason     = $request->leave_reason;
+                $leave->leave_reason     = $request->leave_type_id;
                 $leave->remark           = $request->remark;
                 $leave->status           = 'Pending';
                 $leave->created_by       = \Auth::user()->creatorId();

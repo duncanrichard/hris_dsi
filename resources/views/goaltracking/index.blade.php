@@ -31,13 +31,13 @@
                         <thead>
                             <tr>
                                 <th>{{ __('Goal Type') }}</th>
-                                <th>{{ __('Subject') }}</th>
+                                <th>{{ __('Nama Karyawan') }}</th>
                                 <th>{{ __('Branch') }}</th>
                                 <th>{{ __('Target Achievement') }}</th>
                                 <th>{{ __('Start Date') }}</th>
                                 <th>{{ __('End Date') }}</th>
                                 <th>{{ __('Rating') }}</th>
-                                <th width="20%">{{ __('Progress') }}</th>
+                                <th width="20%">{{ __('Proses') }}</th>
                                 @if (Gate::check('Edit Goal Tracking') || Gate::check('Delete Goal Tracking'))
                                     <th width="200px">{{ __('Action') }}</th>
                                 @endif
@@ -50,7 +50,7 @@
                                 <tr>
                                     <td>{{ !empty($goalTracking->goalType) ? $goalTracking->goalType->name : '' }}
                                     </td>
-                                    <td>{{ $goalTracking->subject }}</td>
+                                    <td>{{ !empty($goalTracking->employee) ? $goalTracking->employee->name : '' }}</td>
                                     <td>{{ !empty($goalTracking->branches) ? $goalTracking->branches->name : '' }}
                                     </td>
                                     <td>{{ $goalTracking->target_achievement }}</td>

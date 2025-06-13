@@ -49,7 +49,7 @@
                                     <th>{{ __('Start Date') }}</th>
                                     <th>{{ __('End Date') }}</th>
                                     <th>{{ __('Total Days') }}</th>
-                                    <th>{{ __('Leave Reason') }}</th>
+                                    <th>{{ __('Remark') }}</th>
                                     <th>{{ __('status') }}</th>
                                     <th width="200px">{{ __('Action') }}</th>
                                 </tr>
@@ -68,15 +68,15 @@
                                         <td>{{ \Auth::user()->dateFormat($leave->end_date) }}</td>
 
                                         <td>{{ $leave->total_leave_days }}</td>
-                                        <td>{{ $leave->leave_reason }}</td>
+                                        <td>{{ $leave->remark }}</td>
                                         <td>
                                             @if ($leave->status == 'Pending')
                                                 <div class="badge bg-warning p-2 px-3 rounded status-badge5">
                                                     {{ $leave->status }}</div>
-                                            @elseif($leave->status == 'Approved')
+                                            @elseif($leave->status == 'Disetujui')
                                                 <div class="badge bg-success p-2 px-3 rounded status-badge5">
                                                     {{ $leave->status }}</div>
-                                            @elseif($leave->status == 'Reject')
+                                            @elseif($leave->status == 'Ditolak')
                                                 <div class="badge bg-danger p-2 px-3 rounded status-badge5">
                                                     {{ $leave->status }}</div>
                                             @endif
