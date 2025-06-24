@@ -29,7 +29,7 @@ class AwardController extends Controller
             } else {
                 $awards = Award::where('created_by', '=', \Auth::user()->creatorId())->with(['employee', 'awardType'])->get();
             }
-
+ 
             return view('award.index', compact('awards', 'employees', 'awardtypes'));
         } else {
             return redirect()->back()->with('error', __('Permission denied.'));

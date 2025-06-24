@@ -47,7 +47,7 @@
                             <?php $__currentLoopData = $awards; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $award): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                 <tr>
                                     <?php if(\Spatie\Permission\PermissionServiceProvider::bladeMethodWrapper('hasRole', 'company')): ?>
-                                        <td><?php echo e(!empty($award->employee_id) ? $award->employee->name : ''); ?></td>
+                                        <td><?php echo e(!empty($award->employee) ? $award->employee->name : ''); ?></td>
                                     <?php endif; ?>
                                     <td><?php echo e(!empty($award->award_type) ? $award->awardType->name : ''); ?></td>
                                     <td><?php echo e(\Auth::user()->dateFormat($award->date)); ?></td>
