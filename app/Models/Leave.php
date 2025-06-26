@@ -26,6 +26,6 @@ class Leave extends Model
 
     public function employees()
     {
-        return $this->hasOne('App\Models\Employee', 'id', 'employee_id');
+        return $this->belongsTo(Employee::class, 'employee_id', 'id');
     }
 }
