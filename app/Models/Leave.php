@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 class Leave extends Model
-{
+{ 
     protected $fillable = [
         'employee_id',
         'Leave_type_id',
@@ -24,8 +24,9 @@ class Leave extends Model
         return $this->hasOne('App\Models\LeaveType', 'id', 'leave_type_id');
     }
 
-    public function employees()
+    public function employee()
     {
-        return $this->hasOne('App\Models\Employee', 'id', 'employee_id');
+        return $this->belongsTo(Employee::class, 'employee_id', 'id');
     }
+
 }

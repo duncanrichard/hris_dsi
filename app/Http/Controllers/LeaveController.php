@@ -95,15 +95,6 @@ class LeaveController extends Controller
 
             $total_leave_days = !empty($startDate->diff($endDate)) ? $startDate->diff($endDate)->days : 0;
 
-            // $return = $leave_type->days - $leaves_used;
-            // if ($total_leave_days > $return) {
-            //     return redirect()->back()->with('error', __('You are not eligible for leave.'));
-            // }
-
-            // if (!empty($leaves_pending) && $leaves_pending + $total_leave_days > $return) {
-            //     return redirect()->back()->with('error', __('Multiple leave entry is pending.'));
-            // }
-
             if ($leave_type->days >= $total_leave_days) {
 
                 $leave    = new LocalLeave();

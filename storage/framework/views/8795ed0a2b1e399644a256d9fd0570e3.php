@@ -44,6 +44,7 @@
                                     <th><?php echo e(__('Department')); ?></th>
                                     <th><?php echo e(__('Designation')); ?></th>
                                     <th><?php echo e(__('Date Of Joining')); ?></th>
+                                    <th><?php echo e(__('Status Employee')); ?></th>
                                     <?php if(Gate::check('Edit Employee') || Gate::check('Delete Employee')): ?>
                                         <th width="200px"><?php echo e(__('Action')); ?></th>
                                     <?php endif; ?>
@@ -78,6 +79,25 @@
                                         <td>
                                             <?php echo e(\Auth::user()->dateFormat($employee->company_doj)); ?>
 
+                                        </td>
+                                        <td>
+                                            <?php if(!empty($employee->resignation)): ?>
+                                                <div class="badge bg-danger p-2 px-3 rounded">
+                                                    <?php echo e(__('Non Active')); ?>
+
+                                                </div>
+                                            <?php elseif(!empty($employee->user) && $employee->user->is_active == 1 && $employee->user->is_disable == 1): ?>
+                                                <div class="badge bg-success p-2 px-3 rounded">
+                                                    <?php echo e(__('Active')); ?>
+
+                                                </div>
+                                            <?php else: ?>
+                                                <div class="badge bg-warning p-2 px-3 rounded">
+                                                    <?php echo e(__('Inactive/Disabled')); ?>
+
+                                                </div>
+                                                
+                                            <?php endif; ?>
                                         </td>
                                         <?php if(Gate::check('Edit Employee') || Gate::check('Delete Employee')): ?>
                                             <td class="Action">
