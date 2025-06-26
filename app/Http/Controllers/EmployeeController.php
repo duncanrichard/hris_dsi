@@ -43,12 +43,13 @@ class EmployeeController extends Controller
      */
     public function index()
     {
-
         if (\Auth::user()->can('Manage Employee')) {
             if (Auth::user()->type == 'employee') {
-                $employees = Employee::where('user_id', '=', Auth::user()->id)->get();
+
+                $employees = Employee::where('user_id', '=', Auth::user()->id)->with(['branch', 'department', 'designation', 'user', 'resignation'])->get();
             } else {
-                $employees = Employee::where('created_by', \Auth::user()->creatorId())->with(['branch', 'department', 'designation', 'user'])->get();
+
+                $employees = Employee::where('created_by', \Auth::user()->creatorId())->with(['branch', 'department', 'designation', 'user', 'resignation'])->get();
             }
 
             return view('employee.index', compact('employees'));

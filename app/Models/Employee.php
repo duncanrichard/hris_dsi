@@ -302,4 +302,11 @@ class Employee extends Model
             return $employee->salary;
         }
     }
+
+    public function resignation()
+    {
+
+    return $this->hasOne(Resignation::class, 'employee_id', 'id')->latestOfMany();
+
+    }
 }
