@@ -97,7 +97,8 @@
                                         </td>
                                         @if (Gate::check('Edit Employee') || Gate::check('Delete Employee'))
                                             <td class="Action">
-                                                @if ($employee->user->is_active == 1 && $employee->user->is_disable == 1)
+                                                {{-- Tambahkan pemeriksaan !empty($employee->user) di sini --}}
+                                                @if (!empty($employee->user) && $employee->user->is_active == 1 && $employee->user->is_disable == 1)
                                                     <span>
                                                         @can('Edit Employee')
                                                             <div class="action-btn bg-info ms-2">
@@ -125,9 +126,9 @@
                                                                 </form>
                                                             </div>
                                                         @endcan
-
                                                     </span>
                                                 @else
+                                                    {{-- Ikon gembok akan muncul jika user tidak aktif atau tidak ditemukan --}}
                                                     <i class="ti ti-lock"></i>
                                                 @endif
                                             </td>
