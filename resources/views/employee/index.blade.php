@@ -95,44 +95,36 @@
                                                 --}}
                                             @endif
                                         </td>
-                                        @if (Gate::check('Edit Employee') || Gate::check('Delete Employee'))
-                                            <td class="Action">
-                                                {{-- Tambahkan pemeriksaan !empty($employee->user) di sini --}}
-                                                @if (!empty($employee->user) && $employee->user->is_active == 1 && $employee->user->is_disable == 1)
-                                                    <span>
-                                                        @can('Edit Employee')
-                                                            <div class="action-btn bg-info ms-2">
-                                                                <a href="{{ route('employee.edit', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}"
-                                                                    class="mx-3 btn btn-sm  align-items-center"
-                                                                    data-bs-toggle="tooltip" title=""
-                                                                    data-bs-original-title="{{ __('Edit') }}">
-                                                                    <i class="ti ti-pencil text-white"></i>
-                                                                </a>
-                                                            </div>
-                                                        @endcan
+                                        <td class="Action">
+                                            <span>
+                                                @can('Edit Employee')
+                                                    <div class="action-btn bg-info ms-2">
+                                                        <a href="{{ route('employee.edit', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}"
+                                                            class="mx-3 btn btn-sm align-items-center"
+                                                            data-bs-toggle="tooltip" title=""
+                                                            data-bs-original-title="{{ __('Edit') }}">
+                                                            <i class="ti ti-pencil text-white"></i>
+                                                        </a>
+                                                    </div>
+                                                @endcan
 
-                                                        @can('Delete Employee')
-                                                            <div class="action-btn bg-danger ms-2">
-                                                                {!! Form::open([
-                                                                    'method' => 'DELETE',
-                                                                    'route' => ['employee.destroy', $employee->id],
-                                                                    'id' => 'delete-form-' . $employee->id,
-                                                                ]) !!}
-                                                                <a href="#"
-                                                                    class="mx-3 btn btn-sm  align-items-center bs-pass-para"
-                                                                    data-bs-toggle="tooltip" title=""
-                                                                    data-bs-original-title="Delete" aria-label="Delete"><i
-                                                                        class="ti ti-trash text-white text-white"></i></a>
-                                                                </form>
-                                                            </div>
-                                                        @endcan
-                                                    </span>
-                                                @else
-                                                    {{-- Ikon gembok akan muncul jika user tidak aktif atau tidak ditemukan --}}
-                                                    <i class="ti ti-lock"></i>
-                                                @endif
-                                            </td>
-                                        @endif
+                                                @can('Delete Employee')
+                                                    <div class="action-btn bg-danger ms-2">
+                                                        {!! Form::open([
+                                                            'method' => 'DELETE',
+                                                            'route' => ['employee.destroy', $employee->id],
+                                                            'id' => 'delete-form-' . $employee->id,
+                                                        ]) !!}
+                                                        <a href="#"
+                                                            class="mx-3 btn btn-sm align-items-center bs-pass-para"
+                                                            data-bs-toggle="tooltip" title=""
+                                                            data-bs-original-title="Delete" aria-label="Delete"><i
+                                                                class="ti ti-trash text-white text-white"></i></a>
+                                                        </form>
+                                                    </div>
+                                                @endcan
+                                            </span>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
