@@ -78,60 +78,46 @@
                                             {{ \Auth::user()->dateFormat($employee->company_doj) }}
                                         </td>
                                         <td>
-                                            @if (!empty($employee->resignation))
-                                                <div class="badge bg-danger p-2 px-3 rounded">
-                                                    {{ __('Non Active') }}
-                                                </div>
-                                            @elseif (!empty($employee->user) && $employee->user->is_active == 1 && $employee->user->is_disable == 1)
+                                            @if (!empty($employee->user) && $employee->user->is_active == 1 && $employee->user->is_disable == 1)
                                                 <div class="badge bg-success p-2 px-3 rounded">
                                                     {{ __('Active') }}
                                                 </div>
                                             @else
-                                                <div class="badge bg-warning p-2 px-3 rounded">
-                                                    {{ __('Inactive/Disabled') }}
+                                                <div class="badge bg-danger p-2 px-3 rounded">
+                                                    {{ __('Non Active') }}
                                                 </div>
-                                                {{-- Jika status lain (misal: Locked)
-                                                <i class="ti ti-lock"></i>
-                                                --}}
                                             @endif
                                         </td>
-                                        @if (Gate::check('Edit Employee') || Gate::check('Delete Employee'))
-                                            <td class="Action">
-                                                @if ($employee->user->is_active == 1 && $employee->user->is_disable == 1)
-                                                    <span>
-                                                        @can('Edit Employee')
-                                                            <div class="action-btn bg-info ms-2">
-                                                                <a href="{{ route('employee.edit', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}"
-                                                                    class="mx-3 btn btn-sm  align-items-center"
-                                                                    data-bs-toggle="tooltip" title=""
-                                                                    data-bs-original-title="{{ __('Edit') }}">
-                                                                    <i class="ti ti-pencil text-white"></i>
-                                                                </a>
-                                                            </div>
-                                                        @endcan
+                                        <td class="Action">
+                                            <span>
+                                                @can('Edit Employee')
+                                                    <div class="action-btn bg-info ms-2">
+                                                        <a href="{{ route('employee.edit', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}"
+                                                            class="mx-3 btn btn-sm align-items-center"
+                                                            data-bs-toggle="tooltip" title=""
+                                                            data-bs-original-title="{{ __('Edit') }}">
+                                                            <i class="ti ti-pencil text-white"></i>
+                                                        </a>
+                                                    </div>
+                                                @endcan
 
-                                                        @can('Delete Employee')
-                                                            <div class="action-btn bg-danger ms-2">
-                                                                {!! Form::open([
-                                                                    'method' => 'DELETE',
-                                                                    'route' => ['employee.destroy', $employee->id],
-                                                                    'id' => 'delete-form-' . $employee->id,
-                                                                ]) !!}
-                                                                <a href="#"
-                                                                    class="mx-3 btn btn-sm  align-items-center bs-pass-para"
-                                                                    data-bs-toggle="tooltip" title=""
-                                                                    data-bs-original-title="Delete" aria-label="Delete"><i
-                                                                        class="ti ti-trash text-white text-white"></i></a>
-                                                                </form>
-                                                            </div>
-                                                        @endcan
-
-                                                    </span>
-                                                @else
-                                                    <i class="ti ti-lock"></i>
-                                                @endif
-                                            </td>
-                                        @endif
+                                                @can('Delete Employee')
+                                                    <div class="action-btn bg-danger ms-2">
+                                                        {!! Form::open([
+                                                            'method' => 'DELETE',
+                                                            'route' => ['employee.destroy', $employee->id],
+                                                            'id' => 'delete-form-' . $employee->id,
+                                                        ]) !!}
+                                                        <a href="#"
+                                                            class="mx-3 btn btn-sm align-items-center bs-pass-para"
+                                                            data-bs-toggle="tooltip" title=""
+                                                            data-bs-original-title="Delete" aria-label="Delete"><i
+                                                                class="ti ti-trash text-white text-white"></i></a>
+                                                        </form>
+                                                    </div>
+                                                @endcan
+                                            </span>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>

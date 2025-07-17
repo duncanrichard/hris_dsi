@@ -336,9 +336,7 @@
                 success: function(data) {
 
                     $('.designation_id').empty();
-                    // var emp_selct = ` <select class="form-control designation_id" name="designation_id" id="choices-multiple"
-                //                         placeholder="Select Designation" >
-                //                         </select>`;
+
                     var emp_selct = `<select class="form-control designation_id" name="designation_id"
                                                  placeholder="Select Designation" required>
                                             </select>`;
