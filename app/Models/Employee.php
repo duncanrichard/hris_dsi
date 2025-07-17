@@ -306,7 +306,7 @@ class Employee extends Model
     public function resignation()
     {
 
-    return $this->hasOne(Resignation::class, 'employee_id', 'employee_id')->latestOfMany();
+    return $this->hasOne(Resignation::class, 'employee_id', 'id')->latestOfMany();
 
     }
 }
