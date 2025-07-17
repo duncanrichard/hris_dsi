@@ -384,23 +384,6 @@ class EmployeeController extends Controller
                                 return redirect()->back()->with('error', __($path['msg']));
                             }
                         }
-
-
-                        // $employee_document = EmployeeDocument::where('employee_id', $employee->employee_id)->where('document_id', $key)->first();
-
-                        // if (!empty($employee_document)) {
-                        //     if ($employee_document->document_value) {
-                        //         \File::delete(storage_path('uploads/document/' . $employee_document->document_value));
-                        //     }
-                        //     // $employee_document->document_value = $fileNameToStore;
-                        //     $employee_document->save();
-                        // } else {
-                        //     $employee_document                 = new EmployeeDocument();
-                        //     $employee_document->employee_id    = $employee->employee_id;
-                        //     $employee_document->document_id    = $key;
-                        //     $employee_document->document_value = $fileNameToStore;
-                        //     $employee_document->save();
-                        // }
                     }
                 }
             }
@@ -453,13 +436,12 @@ class EmployeeController extends Controller
             foreach ($emp_documents as $emp_document) {
 
                 $emp_document->delete();
-                // \File::delete(storage_path('uploads/document/' . $emp_document->document_value));
+
                 if (!empty($emp_document->document_value)) {
 
                     $file_path = 'uploads/document/' . $emp_document->document_value;
                     $result = Utility::changeStorageLimit(\Auth::user()->creatorId(), $file_path);
 
-                    // unlink($dir . $emp_document->document_value);
                 }
             }
 
