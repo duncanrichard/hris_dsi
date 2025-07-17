@@ -78,21 +78,14 @@
                                             {{ \Auth::user()->dateFormat($employee->company_doj) }}
                                         </td>
                                         <td>
-                                            @if (!empty($employee->resignation))
-                                                <div class="badge bg-danger p-2 px-3 rounded">
-                                                    {{ __('Non Active') }}
-                                                </div>
-                                            @elseif (!empty($employee->user) && $employee->user->is_active == 1 && $employee->user->is_disable == 1)
+                                            @if (!empty($employee->user) && $employee->user->is_active == 1 && $employee->user->is_disable == 1)
                                                 <div class="badge bg-success p-2 px-3 rounded">
                                                     {{ __('Active') }}
                                                 </div>
                                             @else
-                                                <div class="badge bg-warning p-2 px-3 rounded">
-                                                    {{ __('Inactive/Disabled') }}
+                                                <div class="badge bg-danger p-2 px-3 rounded">
+                                                    {{ __('Non Active') }}
                                                 </div>
-                                                {{-- Jika status lain (misal: Locked)
-                                                <i class="ti ti-lock"></i>
-                                                --}}
                                             @endif
                                         </td>
                                         <td class="Action">
