@@ -77,8 +77,21 @@
         </div>
     </div>
 @endsection
-
 @section('content')
+<style>
+    .document-link {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: inline-block;
+        max-width: 100%;
+    }
+
+    .document-row-container {
+        margin-bottom: 3rem;
+        padding-bottom: 3rem;
+    }
+</style>
     <div class="row">
         <div class="col-xl-12">
             <div class="row">
@@ -100,10 +113,23 @@
                                         <span>{{ $employee->name }}</span>
                                     </div>
                                 </div>
+                         
                                 <div class="col-md-6">
                                     <div class="info text-sm font-style">
-                                        <strong class="font-bold">{{ __('Email') }} :</strong>
-                                        <span>{{ $employee->email }}</span>
+                                        <strong class="font-bold">{{ __('Email Personal') }} :</strong>
+                                        <span>{{ $employee->personal_email ?? '-' }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm font-style">
+                                        <strong class="font-bold">{{ __('NIK') }} :</strong>
+                                        <span>{{ $employee->nik ?? '-' }}</span>
+                                    </div>
+                                </div>
+                                 <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold">{{ __('Place of Birth') }} :</strong>
+                                        <span>{{ $employee->pob ?? '-' }}</span>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -114,10 +140,23 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="info text-sm">
-                                        <strong class="font-bold">{{ __('Telepon Kantor') }} :</strong>
-                                        <span>{{ $employee->office_phone }}</span>
+                                        <strong class="font-bold">{{ __('Pendidikan') }} :</strong>
+                                        <span>{{ $employee->education ?? '-' }}</span>
                                     </div>
                                 </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold">{{ __('Agama') }} :</strong>
+                                        <span>{{ $employee->religion ?? '-' }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold">{{ __('Kewarganegaraan') }} :</strong>
+                                        <span>{{ $employee->nationality ?? '-' }}</span>
+                                    </div>
+                                </div>
+                           
                                 <div class="col-md-6">
                                     <div class="info text-sm">
                                         <strong class="font-bold">{{ __('Telepon Pribadi') }} :</strong>
@@ -166,22 +205,34 @@
                             <hr>
                             <div class="row">
                                 <div class="col-md-6">
+                                    <div class="info text-sm font-style">
+                                        <strong class="font-bold">{{ __('Email Employee') }} :</strong>
+                                        <span>{{ $employee->email }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info text-sm">
+                                        <strong class="font-bold">{{ __('Telepon Kantor') }} :</strong>
+                                        <span>{{ $employee->office_phone }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
                                     <div class="info text-sm">
                                         <strong class="font-bold">{{ __('Branch') }} : </strong>
-                                        <span>{{ !empty($employee->branch) ? $employee->branch->name : '' }}</span>
+                                        <span>{{ optional($employee->branch)->name ?? '' }}</span>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="info text-sm font-style">
                                         <strong class="font-bold">{{ __('Department') }} :</strong>
-                                        <span>{{ !empty($employee->department) ? $employee->department->name : '' }}</span>
+                                        <span>{{ optional($employee->department)->name ?? '' }}</span>
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="info text-sm">
                                         <strong class="font-bold">{{ __('Designation') }} :</strong>
-                                        <span>{{ !empty($employee->designation) ? $employee->designation->name : '' }}</span>
+                                        <span>{{ optional($employee->designation)->name ?? '' }}</span>
                                     </div>
                                 </div>
 
@@ -199,12 +250,11 @@
 
             <div class="row">
                 <div class="col-sm-12 col-md-6">
-
-                    <div class="card ">
+                    <div class="card">
                         <div class="card-body employee-detail-body fulls-card emp-card">
                             <h5>{{ __('Document Detail') }}</h5>
                             <hr>
-                            <div class="row">
+                            <div class="row document-row-container">
                                 @php
                                     $employeedoc = $employee->documents()->pluck('document_value', 'document_id');
                                     $logo = \App\Models\Utility::get_file('uploads/document');
@@ -214,20 +264,41 @@
                                         <div class="col-md-6">
                                             <div class="info text-sm">
                                                 <strong class="font-bold">{{ $document->name }} : </strong>
-                                                <span><a href="{{ !empty($employeedoc[$document->id]) ? $logo . '/' . $employeedoc[$document->id] : '' }}"
-                                                        target="_blank">{{ !empty($employeedoc[$document->id]) ? $employeedoc[$document->id] : '' }}</a></span>
+                                                <span>
+                                                    @if (!empty($employeedoc[$document->id]))
+                                                        <a href="{{ $logo . '/' . $employeedoc[$document->id] }}"
+                                                        target="_blank"
+                                                        class="document-link"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        title="{{ $employeedoc[$document->id] }}">
+                                                            {{ $employeedoc[$document->id] }}
+                                                        </a>
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </span>
                                             </div>
                                         </div>
                                     @endforeach
                                 @else
                                     <div class="text-center">
-                                        No Document Type Added.!
+                                        {{ __('No Document Type Added.!') }}
                                     </div>
                                 @endif
-
                             </div>
                         </div>
                     </div>
+                    @push('script-page')
+                        <script>
+                            $(function () {
+                                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+                                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                                    return new bootstrap.Tooltip(tooltipTriggerEl)
+                                })
+                            })
+                        </script>
+                    @endpush
                 </div>
                 <div class="col-sm-12 col-md-6">
 
@@ -260,8 +331,6 @@
                     </div>
                 </div>
             </div>
-
-            {{-- ============================ AWAL BAGIAN DATA KELUARGA ============================ --}}
             <div class="row">
                 <div class="col-12">
                     <div class="card">
@@ -299,8 +368,6 @@
                     </div>
                 </div>
             </div>
-            {{-- ============================ AKHIR BAGIAN DATA KELUARGA ============================ --}}
-
         </div>
     </div>
 @endsection

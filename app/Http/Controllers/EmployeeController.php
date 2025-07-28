@@ -91,6 +91,13 @@ class EmployeeController extends Controller
                 'department_id' => 'required',
                 'designation_id' => 'required',
                 'document.*' => 'required',
+
+                'personal_email' => 'nullable|email|unique:employees,personal_email',
+                'nik' => 'nullable|digits:16|unique:employees,nik',
+                'pob' => 'nullable|string',
+                'education' => 'nullable|string',
+                'religion' => 'nullable|string',
+                'nationality' => 'nullable|string',
             ];
             $rules['biometric_emp_id'] = [
                 'nullable',
@@ -140,7 +147,7 @@ class EmployeeController extends Controller
                         if ($path['flag'] == 1) {
                             $url = $path['url'];
                         } else {
-                            // return redirect()->back()->with('error', __($path['msg']));
+        
                             return redirect()->back()->with('error', __($path['msg']));
                         }
                     }
@@ -200,6 +207,13 @@ class EmployeeController extends Controller
                     'tiktok' => $request['tiktok'],
                     'facebook' => $request['facebook'],
                     'created_by' => \Auth::user()->creatorId(),
+
+                    'personal_email' => $request['personal_email'],
+                    'nik' => $request['nik'],
+                    'pob' => $request['pob'],
+                    'education' => $request['education'],
+                    'religion' => $request['religion'],
+                    'nationality' => $request['nationality'],
                 ]
             );
 

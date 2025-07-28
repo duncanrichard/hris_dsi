@@ -40,7 +40,7 @@
                                 <tr>
                                     <th>{{ __('Employee ID') }}</th>
                                     <th>{{ __('Name') }}</th>
-                                    <th>{{ __('Email') }}</th>
+                                    <th>{{ __('Email Employee') }}</th>
                                     <th>{{ __('Branch') }}</th>
                                     <th>{{ __('Department') }}</th>
                                     <th>{{ __('Designation') }}</th>
@@ -66,13 +66,13 @@
                                         <td>{{ $employee->name }}</td>
                                         <td>{{ $employee->email }}</td>
                                         <td>
-                                            {{ !empty($employee->branch_id) ? $employee->branch->name : '' }}
+                                            {{ optional($employee->branch)->name ?? '' }}
                                         </td>
                                         <td>
-                                            {{ !empty($employee->department_id) ? $employee->department->name : '-' }}
+                                            {{ optional($employee->department)->name ?? '-' }}
                                         </td>
                                         <td>
-                                            {{ !empty($employee->designation_id) ? $employee->designation->name : '-' }}
+                                            {{ optional($employee->designation)->name ?? '-' }}
                                         </td>
                                         <td>
                                             {{ \Auth::user()->dateFormat($employee->company_doj) }}

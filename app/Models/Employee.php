@@ -39,6 +39,12 @@ class Employee extends Model
         'instagram',
         'facebook',
         'tiktok',
+        'personal_email',
+        'nik',
+        'pob',
+        'education',
+        'religion',
+        'nationality',
     
     ];
 

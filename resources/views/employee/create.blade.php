@@ -42,13 +42,61 @@
                                         ]) !!}
                                     </div>
                                     <div class="form-group col-md-6">
-                                        {!! Form::label('phone', __('Phone Employee'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
+                                        {!! Form::label('nik', __('NIK'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('nik', old('nik'), ['class' => 'form-control', 'placeholder' => 'Enter NIK', 'maxlength' => '16']) !!}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('phone', __('Phone Personal'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
                                         {!! Form::text('phone', old('phone'), ['class' => 'form-control', 'placeholder' => 'Tambah Nomor Telepon Pribadi']) !!}
                                     </div>
                                     <div class="form-group col-md-6">
-                                        {!! Form::label('office_phone', __('Phone Office'), ['class' => 'form-label']) !!}
-                                        {!! Form::text('office_phone', old('office_phone'), ['class' => 'form-control', 'placeholder' => 'Tambah Nomor Telepon Kantor']) !!}
+                                        {!! Form::label('personal_email', __('Email Personal'), ['class' => 'form-label']) !!}
+                                        {!! Form::email('personal_email', old('personal_email'), ['class' => 'form-control', 'placeholder' => 'Enter personal email']) !!}
                                     </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            {!! Form::label('dob', __('Date of Birth'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
+                                            {{ Form::date('dob', null, ['class' => 'form-control current_date', 'required' => 'required', 'autocomplete' => 'off', 'placeholder' => 'Select Date of Birth']) }}
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('pob', __('Place of Birth'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('pob', old('pob'), ['class' => 'form-control', 'placeholder' => 'Enter place of birth']) !!}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {{ Form::label('education', __('Education'), ['class' => 'form-label']) }}
+                                        {{ Form::select('education', [
+                                                '' => 'Select Education',
+                                                'Tidak Sekolah' => 'Tidak Sekolah',
+                                                'SD' => 'SD Sederajat',
+                                                'SMP' => 'SMP Sederajat',
+                                                'SMA' => 'SMA Sederajat',
+                                                'D1' => 'D1',
+                                                'D2' => 'D2',
+                                                'D3' => 'D3',
+                                                'S1' => 'S1 / D4',
+                                                'S2' => 'S2',
+                                                'S3' => 'S3',
+                                            ], null, ['class' => 'form-control']) }}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {{ Form::label('religion', __('Religion'), ['class' => 'form-label']) }}
+                                        {{ Form::select('religion', [
+                                                '' => 'Select Religion',
+                                                'Islam' => 'Islam',
+                                                'Kristen Protestan' => 'Kristen Protestan',
+                                                'Kristen Katolik' => 'Kristen Katolik',
+                                                'Hindu' => 'Hindu',
+                                                'Buddha' => 'Buddha',
+                                                'Konghucu' => 'Konghucu',
+                                            ], null, ['class' => 'form-control']) }}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('nationality', __('Nationality'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('nationality', old('nationality', 'Indonesia'), ['class' => 'form-control', 'placeholder' => 'Enter nationality']) !!}
+                                    </div>
+
+
                                     <div class="form-group col-md-6">
                                         {!! Form::label('instagram', __('Instagram'), ['class' => 'form-label']) !!}
                                         {!! Form::text('instagram', old('instagram'), ['class' => 'form-control', 'placeholder' => 'Tambah Instagram']) !!}
@@ -71,12 +119,7 @@
                                         ]) !!}
                                     </div>
 
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            {!! Form::label('dob', __('Date of Birth'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
-                                            {{ Form::date('dob', null, ['class' => 'form-control current_date', 'required' => 'required', 'autocomplete' => 'off', 'placeholder' => 'Select Date of Birth']) }}
-                                        </div>
-                                    </div>
+                             
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             {!! Form::label('gender', __('Gender'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
@@ -96,22 +139,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="form-group col-md-6">
-                                        {!! Form::label('email', __('Email'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
-                                        {!! Form::email('email', old('email'), [
-                                            'class' => 'form-control',
-                                            'required' => 'required',
-                                            'placeholder' => 'Enter employee email',
-                                        ]) !!}
-                                    </div>
-                                    <div class="form-group col-md-6">
-                                        {!! Form::label('password', __('Password'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
-                                        {!! Form::password('password', [
-                                            'class' => 'form-control',
-                                            'required' => 'required',
-                                            'placeholder' => 'Enter employee password',
-                                        ]) !!}
-                                    </div>
+                                    
                                 </div>
                                 <div class="form-group">
                                     {!! Form::label('address', __('Address'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
@@ -136,7 +164,26 @@
                                         {!! Form::label('employee_id', __('Employee ID'), ['class' => 'form-label']) !!}
                                         {!! Form::text('employee_id', $employeesId, ['class' => 'form-control', 'disabled' => 'disabled']) !!}
                                     </div>
-
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('email', __('Email Employee'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
+                                        {!! Form::email('email', old('email'), [
+                                            'class' => 'form-control',
+                                            'required' => 'required',
+                                            'placeholder' => 'Enter employee email',
+                                        ]) !!}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('password', __('Password'), ['class' => 'form-label']) !!}<span class="text-danger pl-1">*</span>
+                                        {!! Form::password('password', [
+                                            'class' => 'form-control',
+                                            'required' => 'required',
+                                            'placeholder' => 'Enter employee password',
+                                        ]) !!}
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        {!! Form::label('office_phone', __('Phone Employee'), ['class' => 'form-label']) !!}
+                                        {!! Form::text('office_phone', old('office_phone'), ['class' => 'form-control', 'placeholder' => 'Tambah Nomor Telepon Kantor']) !!}
+                                    </div>
                                     <div class="form-group col-md-6">
                                         {{ Form::label('branch_id', __('Select Branch*'), ['class' => 'form-label']) }}
                                         <div class="form-icon-user">
