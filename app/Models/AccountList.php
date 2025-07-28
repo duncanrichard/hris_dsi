@@ -15,6 +15,7 @@ class AccountList extends Model
         'bank_branch',
         'created_by',
     ];
+    
 
     public static function add_Balance($id, $amount)
     {
