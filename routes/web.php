@@ -361,6 +361,9 @@ Route::group(['middleware' => ['verified']], function () {
             'XSS',
         ]
     );
+    Route::post('employee/next-id', [EmployeeController::class, 'nextId'])
+    ->name('employee.nextId')
+    ->middleware(['auth','XSS']);
     Route::get('lastlogin', [EmployeeController::class, 'lastLogin'])->name('lastlogin')->middleware(
         [
             'auth',

@@ -7,7 +7,7 @@ use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Document;
 use App\Models\Employee;
-use App\Models\FamilyMember; 
+use App\Models\FamilyMember;
 use App\Models\EmployeeDocument;
 use App\Mail\UserCreate;
 use App\Models\Plan;
@@ -31,25 +31,19 @@ use App\Models\PaySlip;
 use App\Models\Termination;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-
-//use Faker\Provider\File;
+use Illuminate\Support\Facades\Storage; // <— penting untuk hapus file & buat URL
 
 class EmployeeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         if (\Auth::user()->can('Manage Employee')) {
             if (Auth::user()->type == 'employee') {
-
-                $employees = Employee::where('user_id', '=', Auth::user()->id)->with(['branch', 'department', 'designation', 'user', 'resignation'])->get();
+                $employees = Employee::where('user_id', '=', Auth::user()->id)
+                    ->with(['branch', 'department', 'designation', 'user', 'resignation'])->get();
             } else {
-
-                $employees = Employee::where('created_by', \Auth::user()->creatorId())->with(['branch', 'department', 'designation', 'user', 'resignation'])->get();
+                $employees = Employee::where('created_by', \Auth::user()->creatorId())
+                    ->with(['branch', 'department', 'designation', 'user', 'resignation'])->get();
             }
 
             return view('employee.index', compact('employees'));
@@ -77,207 +71,170 @@ class EmployeeController extends Controller
 
     public function store(Request $request)
     {
-        if (\Auth::user()->can('Create Employee')) {
-
-            $rules = [
-                'name' => 'required',
-                'dob' => 'required',
-                'gender' => 'required',
-                'phone' => 'required',
-                'address' => 'required',
-                'email' => 'required|unique:users',
-                'password' => 'required',
-                'branch_id' => 'required',
-                'department_id' => 'required',
-                'designation_id' => 'required',
-                'document.*' => 'required',
-
-                'personal_email' => 'nullable|email|unique:employees,personal_email',
-                'nik' => 'nullable|digits:16|unique:employees,nik',
-                'pob' => 'nullable|string',
-                'education' => 'nullable|string',
-                'religion' => 'nullable|string',
-                'nationality' => 'nullable|string',
-            ];
-            $rules['biometric_emp_id'] = [
-                'nullable',
-                Rule::unique('employees')->where(function ($query) {
-                    return $query->where('created_by', Auth::user()->creatorId());
-                })
-            ];
-
-            $validator = \Validator::make(
-                $request->all(),
-                $rules
-            );
-
-            if ($validator->fails()) {
-                $messages = $validator->getMessageBag();
-
-                return redirect()->back()->withInput()->with('error', $messages->first());
-            }
-
-            $objUser        = User::find(\Auth::user()->creatorId());
-            $total_employee = $objUser->countEmployees();
-            $plan           = Plan::find($objUser->plan);
-            $date = date("Y-m-d H:i:s");
-            $default_language = DB::table('settings')->select('value')->where('name', 'default_language')->where('created_by', \Auth::user()->creatorId())->first();
-
-            if ($default_language == null) {
-                $default_language = DB::table('settings')->select('value')->where('name', 'default_language')->first();
-            }
-
-            if ($request->hasFile('document')) {
-                foreach ($request->document as $key => $document) {
-
-                    $image_size = $request->file('document')[$key]->getSize();
-                    $result = Utility::updateStorageLimit(\Auth::user()->creatorId(), $image_size);
-
-                    if ($result == 1) {
-                        $filenameWithExt = $request->file('document')[$key]->getClientOriginalName();
-                        $filename        = pathinfo($filenameWithExt, PATHINFO_FILENAME);
-                        $extension       = $request->file('document')[$key]->getClientOriginalExtension();
-                        $fileNameToStore = $filename . '_' . time() . '.' . $extension;
-                        $dir             = 'uploads/document/';
-
-                        $image_path      = $dir . $fileNameToStore;
-
-                        $path = \App\Models\Utility::upload_coustom_file($request, 'document', $fileNameToStore, $dir, $key, []);
-
-                        if ($path['flag'] == 1) {
-                            $url = $path['url'];
-                        } else {
-        
-                            return redirect()->back()->with('error', __($path['msg']));
-                        }
-                    }
-                }
-            }
-
-
-            if ($total_employee < $plan->max_employees || $plan->max_employees == -1) {
-
-                $user = User::create(
-                    [
-                        'name' => $request['name'],
-                        'email' => $request['email'],
-                        'password' => Hash::make($request['password']),
-                        'type' => 'employee',
-                        'lang' => !empty($default_language) ? $default_language->value : 'en',
-                        'created_by' => \Auth::user()->creatorId(),
-                        'email_verified_at' => $date,
-                    ]
-                );
-                $user->save();
-                $user->assignRole('Employee');
-            } else {
-                return redirect()->back()->with('error', __('Your employee limit is over, Please upgrade plan.'));
-            }
-
-
-            if (!empty($request->document) && !is_null($request->document)) {
-                $document_implode = implode(',', array_keys($request->document));
-            } else {
-                $document_implode = null;
-            }
-
-
-            $employee = Employee::create(
-                [
-                    'user_id' => $user->id,
-                    'name' => $request['name'],
-                    'dob' => $request['dob'],
-                    'gender' => $request['gender'],
-                    'phone' => $request['phone'],
-                    'office_phone' => $request['office_phone'],
-                    'domicile_address' => $request['domicile_address'],
-                    'address' => $request['address'],
-                    'email' => $request['email'],
-                    'password' => Hash::make($request['password']),
-                    'employee_id' => $this->employeeNumber(),
-                    'branch_id' => $request['branch_id'],
-                    'department_id' => $request['department_id'],
-                    'designation_id' => $request['designation_id'],
-                    'company_doj' => $request['company_doj'],
-                    'documents' => $document_implode,
-                    'account_holder_name' => $request['account_holder_name'],
-                    'account_number' => $request['account_number'],
-                    'bank_name' => $request['bank_name'],
-                    'instagram' => $request['instagram'],
-                    'tiktok' => $request['tiktok'],
-                    'facebook' => $request['facebook'],
-                    'created_by' => \Auth::user()->creatorId(),
-
-                    'personal_email' => $request['personal_email'],
-                    'nik' => $request['nik'],
-                    'pob' => $request['pob'],
-                    'education' => $request['education'],
-                    'religion' => $request['religion'],
-                    'nationality' => $request['nationality'],
-                ]
-            );
-
-            if ($request->hasFile('document')) {
-                foreach ($request->document as $key => $document) {
-
-                    $image_size = $request->file('document')[$key]->getSize();
-                    $result = Utility::updateStorageLimit(\Auth::user()->creatorId(), $image_size);
-
-                    if ($result == 1) {
-                        $filenameWithExt = $request->file('document')[$key]->getClientOriginalName();
-                        $filename        = pathinfo($filenameWithExt, PATHINFO_FILENAME);
-                        $extension       = $request->file('document')[$key]->getClientOriginalExtension();
-                        $fileNameToStore = $filename . '_' . time() . '.' . $extension;
-                        $dir             = 'uploads/document/';
-
-                        $image_path      = $dir . $fileNameToStore;
-
-                        $path = \App\Models\Utility::upload_coustom_file($request, 'document', $fileNameToStore, $dir, $key, []);
-
-                        if ($path['flag'] == 1) {
-                            $url = $path['url'];
-                        } else {
-                            return redirect()->back()->with('error', __($path['msg']));
-                        }
-                        $employee_document = EmployeeDocument::create(
-                            [
-                                'employee_id' => $employee['employee_id'],
-                                'document_id' => $key,
-                                'document_value' => $path['url'],
-                                'created_by' => \Auth::user()->creatorId(),
-                            ]
-                        );
-                        $employee_document->save();
-                    }
-                }
-            }
-            $setings = \App\Models\Utility::settings();
-            if ($setings['new_employee'] == 1) {
-                $department = Department::find($request['department_id']);
-                $branch = Branch::find($request['branch_id']);
-                $designation = Designation::find($request['designation_id']);
-                $uArr = [
-                    'employee_email' => $user->email,
-                    'employee_password' => $request->password,
-                    'employee_name' => $request['name'],
-                    'employee_branch' => !empty($branch->name) ? $branch->name : '',
-                    'department_id' => !empty($department->name) ? $department->name : '',
-                    'designation_id' => !empty($designation->name) ? $designation->name : '',
-                ];
-                $resp = \App\Models\Utility::sendEmailTemplate('new_employee', [$user->id => $user->email], $uArr);
-
-                return redirect()->route('employee.index')->with('success', __('Employee successfully created.') . ((!empty($resp) && $resp['is_success'] == false && !empty($resp['error'])) ? '<br> <span class="text-danger">' . $resp['error'] . '</span>' : '') . ((isset($result) && $result != 1) ? '<br> <span class="text-danger">' . $result . '</span>' : ''));
-            }
-            return redirect()->route('employee.index')->with('success', __('Employee successfully created.'));
-            // return redirect()->route('employee.index')->with('success', __('Employee successfully created.') . ((isset($result) && $result != 1) ? '<br> <span class="text-danger">' . $result . '</span>' : ''));
-        } else {
+        if (!\Auth::user()->can('Create Employee')) {
             return redirect()->back()->with('error', __('Permission denied.'));
         }
+
+        $rules = [
+            'name'           => 'required',
+            'dob'            => 'required',
+            'gender'         => 'required',
+            'phone'          => 'required',
+            'address'        => 'required',
+            'email'          => 'required|unique:users',
+            'password'       => 'required',
+            'branch_id'      => 'required',
+            'department_id'  => 'required',
+            'designation_id' => 'required',
+            'document.*'     => 'required|file',
+
+            'personal_email' => 'nullable|email|unique:employees,personal_email',
+            'nik'            => 'nullable|digits:16|unique:employees,nik',
+            'pob'            => 'nullable|string',
+            'education'      => 'nullable|string',
+            'religion'       => 'nullable|string',
+            'nationality'    => 'nullable|string',
+        ];
+        $rules['biometric_emp_id'] = [
+            'nullable',
+            Rule::unique('employees')->where(function ($query) {
+                return $query->where('created_by', Auth::user()->creatorId());
+            })
+        ];
+
+        $validator = \Validator::make($request->all(), $rules);
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->with('error', $validator->getMessageBag()->first());
+        }
+
+        $objUser        = User::find(\Auth::user()->creatorId());
+        $total_employee = $objUser->countEmployees();
+        $plan           = Plan::find($objUser->plan);
+        $date           = date("Y-m-d H:i:s");
+
+        $default_language = DB::table('settings')->select('value')
+            ->where('name', 'default_language')
+            ->where('created_by', \Auth::user()->creatorId())
+            ->first();
+
+        if ($default_language == null) {
+            $default_language = DB::table('settings')->select('value')->where('name', 'default_language')->first();
+        }
+
+        // Pre-check storage limit (opsional tapi aman)
+        if ($request->hasFile('document')) {
+            foreach ($request->document as $key => $document) {
+                $image_size = $request->file('document')[$key]->getSize();
+                $result = Utility::updateStorageLimit(\Auth::user()->creatorId(), $image_size);
+                if ($result != 1) {
+                    return redirect()->back()->with('error', $result);
+                }
+            }
+        }
+
+        if (!($total_employee < $plan->max_employees || $plan->max_employees == -1)) {
+            return redirect()->back()->with('error', __('Your employee limit is over, Please upgrade plan.'));
+        }
+
+        $user = User::create([
+            'name'              => $request['name'],
+            'email'             => $request['email'],
+            'password'          => Hash::make($request['password']),
+            'type'              => 'employee',
+            'lang'              => !empty($default_language) ? $default_language->value : 'en',
+            'created_by'        => \Auth::user()->creatorId(),
+            'email_verified_at' => $date,
+        ]);
+        $user->assignRole('Employee');
+
+        $document_implode = (!empty($request->document) && !is_null($request->document))
+            ? implode(',', array_keys($request->document))
+            : null;
+
+        $employee = Employee::create([
+            'user_id'            => $user->id,
+            'name'               => $request['name'],
+            'dob'                => $request['dob'],
+            'gender'             => $request['gender'],
+            'phone'              => $request['phone'],
+            'office_phone'       => $request['office_phone'],
+            'domicile_address'   => $request['domicile_address'],
+            'address'            => $request['address'],
+            'email'              => $request['email'],
+            'password'           => Hash::make($request['password']),
+            'employee_id'        => $this->employeeNumber(),
+            'branch_id'          => $request['branch_id'],
+            'department_id'      => $request['department_id'],
+            'designation_id'     => $request['designation_id'],
+            'company_doj'        => $request['company_doj'],
+            'documents'          => $document_implode,
+            'account_holder_name'=> $request['account_holder_name'],
+            'account_number'     => $request['account_number'],
+            'bank_name'          => $request['bank_name'],
+            'instagram'          => $request['instagram'],
+            'tiktok'             => $request['tiktok'],
+            'facebook'           => $request['facebook'],
+            'created_by'         => \Auth::user()->creatorId(),
+
+            'personal_email'     => $request['personal_email'],
+            'nik'                => $request['nik'],
+            'pob'                => $request['pob'],
+            'education'          => $request['education'],
+            'religion'           => $request['religion'],
+            'nationality'        => $request['nationality'],
+        ]);
+
+        // === Upload dokumen ke disk public & simpan NAMA FILE di DB ===
+        if ($request->hasFile('document')) {
+            foreach ($request->document as $key => $document) {
+                $filenameWithExt = $request->file('document')[$key]->getClientOriginalName();
+                $filename        = pathinfo($filenameWithExt, PATHINFO_FILENAME);
+                $extension       = $request->file('document')[$key]->getClientOriginalExtension();
+                $fileNameToStore = $filename . '_' . time() . '.' . $extension;
+                $dir             = 'uploads/document/';
+
+                // Utility harus menyimpan ke disk 'public'
+                $path = \App\Models\Utility::upload_coustom_file($request, 'document', $fileNameToStore, $dir, $key, []);
+
+                if (($path['flag'] ?? 0) != 1) {
+                    return redirect()->back()->with('error', __($path['msg'] ?? 'Upload failed'));
+                }
+
+                EmployeeDocument::create([
+                    'employee_id'    => $employee['employee_id'],
+                    'document_id'    => $key,
+                    'document_value' => $fileNameToStore, // simpan NAMA FILE
+                    'created_by'     => \Auth::user()->creatorId(),
+                ]);
+            }
+        }
+
+        $setings = \App\Models\Utility::settings();
+        if ($setings['new_employee'] == 1) {
+            $department = Department::find($request['department_id']);
+            $branch     = Branch::find($request['branch_id']);
+            $designation= Designation::find($request['designation_id']);
+            $uArr = [
+                'employee_email'    => $user->email,
+                'employee_password' => $request->password,
+                'employee_name'     => $request['name'],
+                'employee_branch'   => !empty($branch->name) ? $branch->name : '',
+                'department_id'     => !empty($department->name) ? $department->name : '',
+                'designation_id'    => !empty($designation->name) ? $designation->name : '',
+            ];
+            $resp = \App\Models\Utility::sendEmailTemplate('new_employee', [$user->id => $user->email], $uArr);
+
+            return redirect()->route('employee.index')->with('success',
+                __('Employee successfully created.')
+                .((!empty($resp) && $resp['is_success'] == false && !empty($resp['error'])) ? '<br> <span class="text-danger">'.$resp['error'].'</span>' : '')
+            );
+        }
+
+        return redirect()->route('employee.index')->with('success', __('Employee successfully created.'));
     }
 
     public function storeFamilyMember(Request $request)
     {
-      
         $request->validate([
             'employee_id'       => 'required|exists:employees,id',
             'relationship_type' => 'required|string|max:191',
@@ -296,7 +253,6 @@ class EmployeeController extends Controller
 
         return redirect()->back()->with('success', 'Data keluarga berhasil ditambahkan.');
     }
-
 
     public function edit($id)
     {
@@ -317,124 +273,112 @@ class EmployeeController extends Controller
 
     public function update(Request $request, $id)
     {
-        if (\Auth::user()->can('Edit Employee')) {
+        if (!\Auth::user()->can('Edit Employee')) {
+            return redirect()->back()->with('error', __('Permission denied.'));
+        }
 
-            $employee = Employee::findOrFail($id);
+        $employee = Employee::findOrFail($id);
 
-            $rules = [
-                'name' => 'required',
-                'dob' => 'required',
-                'gender' => 'required',
-                'phone' => 'required',
-                'address' => 'required',
+        $rules = [
+            'name'    => 'required',
+            'dob'     => 'required',
+            'gender'  => 'required',
+            'phone'   => 'required',
+            'address' => 'required',
+        ];
+
+        if ($request->has('biometric_emp_id') && $employee->biometric_emp_id != $request->biometric_emp_id) {
+            $rules['biometric_emp_id'] = [
+                'required',
+                Rule::unique('employees')->where(function ($query) {
+                    return $query->where('created_by', Auth::user()->creatorId());
+                })
             ];
+        }
 
-            if ($request->has('biometric_emp_id') && $employee->biometric_emp_id != $request->biometric_emp_id) {
-                $rules['biometric_emp_id'] = [
-                    'required',
-                    Rule::unique('employees')->where(function ($query) {
-                        return $query->where('created_by', Auth::user()->creatorId());
-                    })
-                ];
-            }
+        $validator = \Validator::make($request->all(), $rules);
+        if ($validator->fails()) {
+            return redirect()->back()->with('error', $validator->getMessageBag()->first());
+        }
 
-            $validator = \Validator::make(
-                $request->all(),
-                $rules
-            );
+        // === Update / upload dokumen ===
+        if ($request->document) {
+            foreach ($request->document as $key => $document) {
+                $employee_document = EmployeeDocument::where('employee_id', $employee->employee_id)
+                    ->where('document_id', $key)->first();
 
-            if ($validator->fails()) {
-                $messages = $validator->getMessageBag();
+                if (!empty($document)) {
 
-                return redirect()->back()->with('error', $messages->first());
-            }
+                    // storage limit
+                    $image_size = $request->file('document')[$key]->getSize();
+                    $result = Utility::updateStorageLimit(\Auth::user()->creatorId(), $image_size);
+                    if ($result != 1) {
+                        return redirect()->back()->with('error', $result);
+                    }
 
+                    // siapkan upload baru
+                    $filenameWithExt = $request->file('document')[$key]->getClientOriginalName();
+                    $filename        = pathinfo($filenameWithExt, PATHINFO_FILENAME);
+                    $extension       = $request->file('document')[$key]->getClientOriginalExtension();
+                    $fileNameToStore = $filename . '_' . time() . '.' . $extension;
+                    $dir             = 'uploads/document/';
 
-            if ($request->document) {
+                    $path = \App\Models\Utility::upload_coustom_file($request, 'document', $fileNameToStore, $dir, $key, []);
+                    if (($path['flag'] ?? 0) != 1) {
+                        return redirect()->back()->with('error', __($path['msg'] ?? 'Upload failed'));
+                    }
 
-                foreach ($request->document as $key => $document) {
-                    $employee_document = EmployeeDocument::where('employee_id', $employee->employee_id)->where('document_id', $key)->first();
-                    if (!empty($document)) {
+                    // Hapus file lama di disk public
+                    if (!empty($employee_document) && $employee_document->document_value) {
+                        Storage::disk('public')->delete('uploads/document/' . $employee_document->document_value);
+                    }
 
-                        //storage limit
-                        $dir = 'uploads/document/';
-                        if (!empty($employee_document)) {
-                            $file_path = $dir . $employee_document->document_value;
-                        }
-                        $image_size = $request->file('document')[$key]->getSize();
-                        $result = Utility::updateStorageLimit(\Auth::user()->creatorId(), $image_size);
-
-                        if ($result == 1) {
-                            if (!empty($$file_path)) {
-                                Utility::changeStorageLimit(\Auth::user()->creatorId(), $file_path);
-                            }
-
-                            $filenameWithExt = $request->file('document')[$key]->getClientOriginalName();
-                            $filename        = pathinfo($filenameWithExt, PATHINFO_FILENAME);
-                            $extension       = $request->file('document')[$key]->getClientOriginalExtension();
-                            $fileNameToStore = $filename . '_' . time() . '.' . $extension;
-                            $dir             = 'uploads/document/';
-
-                            $image_path      = $dir . $fileNameToStore;
-
-                            $path = \App\Models\Utility::upload_coustom_file($request, 'document', $fileNameToStore, $dir, $key, []);
-                            if (!empty($employee_document)) {
-                                if ($employee_document->document_value) {
-                                    \File::delete(storage_path('uploads/document/' . $employee_document->document_value));
-                                }
-                                $employee_document->document_value = $fileNameToStore;
-                                $employee_document->save();
-                            } else {
-                                $employee_document                 = new EmployeeDocument();
-                                $employee_document->employee_id    = $employee->employee_id;
-                                $employee_document->document_id    = $key;
-                                $employee_document->document_value = $fileNameToStore;
-                                $employee_document->save();
-                            }
-
-                            if ($path['flag'] == 1) {
-                                $url = $path['url'];
-                            } else {
-                                return redirect()->back()->with('error', __($path['msg']));
-                            }
-                        }
+                    // Simpan nama file baru
+                    if (!empty($employee_document)) {
+                        $employee_document->document_value = $fileNameToStore;
+                        $employee_document->save();
+                    } else {
+                        $employee_document                 = new EmployeeDocument();
+                        $employee_document->employee_id    = $employee->employee_id;
+                        $employee_document->document_id    = $key;
+                        $employee_document->document_value = $fileNameToStore;
+                        $employee_document->created_by     = \Auth::user()->creatorId();
+                        $employee_document->save();
                     }
                 }
             }
+        }
 
-            if (!empty($request->document) && !is_null($request->document)) {
-                $document_implode = implode(',', array_keys($request->document));
-            } else {
-                $document_implode = null;
-            }
+        // List dokumen yang ada di form
+        $document_implode = (!empty($request->document) && !is_null($request->document))
+            ? implode(',', array_keys($request->document))
+            : null;
 
-            $employee = Employee::findOrFail($id);
-            $input    = $request->all();
-            $input['documents'] = $document_implode;
-            $employee->fill($input)->save();
-            if ($request->salary) {
-                return redirect()->route('setsalary.index')->with('success', 'Employee successfully updated.');
-            }
+        $input = $request->all();
+        $input['documents'] = $document_implode;
+        $employee->fill($input)->save();
 
-            if (\Auth::user()->type != 'employee') {
-                // return redirect()->route('employee.index')->with('success', 'Employee successfully updated.');
-                return redirect()->route('employee.index')->with('success', __('Employee successfully updated.') . ((isset($result) && $result != 1) ? '<br> <span class="text-danger">' . $result . '</span>' : ''));
-            } else {
-                return redirect()->route('employee.show', \Illuminate\Support\Facades\Crypt::encrypt($employee->id))->with('success', __('Employee successfully updated.') . ((isset($result) && $result != 1) ? '<br> <span class="text-danger">' . $result . '</span>' : ''));
-            }
+        if ($request->salary) {
+            return redirect()->route('setsalary.index')->with('success', 'Employee successfully updated.');
+        }
+
+        if (\Auth::user()->type != 'employee') {
+            return redirect()->route('employee.index')->with('success', __('Employee successfully updated.'));
         } else {
-            return redirect()->back()->with('error', __('Permission denied.'));
+            return redirect()->route('employee.show', \Illuminate\Support\Facades\Crypt::encrypt($employee->id))
+                ->with('success', __('Employee successfully updated.'));
         }
     }
 
     public function destroy($id)
     {
         if (Auth::user()->can('Delete Employee')) {
-            $employee      = Employee::findOrFail($id);
-            $user          = User::where('id', '=', $employee->user_id)->first();
-            $emp_documents = EmployeeDocument::where('employee_id', $employee->employee_id)->get();
-            $ContractEmployee = Contract::where('employee_name', '=', $employee->user_id)->get();
-            $payslips = PaySlip::where('employee_id', $id)->get();
+            $employee        = Employee::findOrFail($id);
+            $user            = User::where('id', '=', $employee->user_id)->first();
+            $emp_documents   = EmployeeDocument::where('employee_id', $employee->employee_id)->get();
+            $ContractEmployee= Contract::where('employee_name', '=', $employee->user_id)->get();
+            $payslips        = PaySlip::where('employee_id', $id)->get();
+
             $employee->delete();
             $user->delete();
 
@@ -446,17 +390,14 @@ class EmployeeController extends Controller
                 $payslip->delete();
             }
 
-            $dir = storage_path('uploads/document/');
             foreach ($emp_documents as $emp_document) {
-
-                $emp_document->delete();
-
+                // hapus file fisik di disk public lalu hapus record
                 if (!empty($emp_document->document_value)) {
-
                     $file_path = 'uploads/document/' . $emp_document->document_value;
-                    $result = Utility::changeStorageLimit(\Auth::user()->creatorId(), $file_path);
-
+                    Utility::changeStorageLimit(\Auth::user()->creatorId(), $file_path);
+                    Storage::disk('public')->delete($file_path);
                 }
+                $emp_document->delete();
             }
 
             return redirect()->route('employee.index')->with('success', 'Employee successfully deleted.');
@@ -465,14 +406,11 @@ class EmployeeController extends Controller
         }
     }
 
-
-
     public function show($id)
     {
-
         if (\Auth::user()->can('Show Employee')) {
             try {
-                $empId        = \Illuminate\Support\Facades\Crypt::decrypt($id);
+                $empId = \Illuminate\Support\Facades\Crypt::decrypt($id);
             } catch (\RuntimeException $e) {
                 return redirect()->back()->with('error', __('Employee not avaliable'));
             }
@@ -490,8 +428,6 @@ class EmployeeController extends Controller
         }
     }
 
-
-
     function employeeNumber()
     {
         $latest = Employee::where('created_by', '=', \Auth::user()->creatorId())->latest('id')->first();
@@ -506,8 +442,6 @@ class EmployeeController extends Controller
     {
         $name = 'employee_' . date('Y-m-d i:h:s');
         $data = Excel::download(new EmployeesExport(), $name . '.xlsx');
-
-
         return $data;
     }
 
@@ -525,9 +459,7 @@ class EmployeeController extends Controller
         $validator = \Validator::make($request->all(), $rules);
 
         if ($validator->fails()) {
-            $messages = $validator->getMessageBag();
-
-            return redirect()->back()->with('error', $messages->first());
+            return redirect()->back()->with('error', $validator->getMessageBag()->first());
         }
 
         $employees = (new EmployeesImport())->toArray(request()->file('file'))[0];
@@ -535,7 +467,6 @@ class EmployeeController extends Controller
         $errorArray    = [];
 
         for ($i = 1; $i <= count($employees) - 1; $i++) {
-
             $employee = $employees[$i];
             $employeeByEmail = Employee::where('email', $employee[5])->first();
             $userByEmail = User::where('email', $employee[5])->first();
@@ -553,37 +484,35 @@ class EmployeeController extends Controller
                 $user->email_verified_at = date("Y-m-d H:i:s");
                 $user->save();
                 $user->assignRole('Employee');
+
                 $employeeData = new Employee();
-                $employeeData->employee_id      = $this->employeeNumber();
-                $employeeData->user_id             = $user->id;
+                $employeeData->employee_id = $this->employeeNumber();
+                $employeeData->user_id     = $user->id;
             }
 
-
-            $employeeData->name                = $employee[0];
-            $employeeData->dob                 = $employee[1];
-            $employeeData->gender              = $employee[2];
-            $employeeData->phone               = $employee[3];
-            $employeeData->address             = $employee[4];
-            $employeeData->email               = $employee[5];
-            $employeeData->password            = \Hash::make($employee[6]);
-            $employeeData->employee_id         = $this->employeeNumber();
-            $employeeData->branch_id           = $employee[8];
-            $employeeData->department_id       = $employee[9];
-            $employeeData->designation_id      = $employee[10];
-            $employeeData->company_doj         = $employee[11];
-            $employeeData->account_holder_name = $employee[12];
-            $employeeData->account_number      = $employee[13];
-            $employeeData->bank_name           = $employee[14];
+            $employeeData->name                 = $employee[0];
+            $employeeData->dob                  = $employee[1];
+            $employeeData->gender               = $employee[2];
+            $employeeData->phone                = $employee[3];
+            $employeeData->address              = $employee[4];
+            $employeeData->email                = $employee[5];
+            $employeeData->password             = \Hash::make($employee[6]);
+            $employeeData->employee_id          = $this->employeeNumber();
+            $employeeData->branch_id            = $employee[8];
+            $employeeData->department_id        = $employee[9];
+            $employeeData->designation_id       = $employee[10];
+            $employeeData->company_doj          = $employee[11];
+            $employeeData->account_holder_name  = $employee[12];
+            $employeeData->account_number       = $employee[13];
+            $employeeData->bank_name            = $employee[14];
             $employeeData->bank_identifier_code = $employee[15];
-            $employeeData->branch_location     = $employee[16];
-            $employeeData->tax_payer_id        = $employee[17];
-            $employeeData->created_by          = \Auth::user()->creatorId();
+            $employeeData->branch_location      = $employee[16];
+            $employeeData->tax_payer_id         = $employee[17];
+            $employeeData->created_by           = \Auth::user()->creatorId();
 
             if (empty($employeeData)) {
-
                 $errorArray[] = $employeeData;
             } else {
-
                 $employeeData->save();
             }
         }
@@ -597,9 +526,7 @@ class EmployeeController extends Controller
             $data['status'] = 'error';
             $data['msg']    = count($errorArray) . ' ' . __('Record imported fail out of' . ' ' . $totalCustomer . ' ' . 'record');
 
-
             foreach ($errorArray as $errorData) {
-
                 $errorRecord[] = implode(',', $errorData);
             }
 
@@ -608,13 +535,6 @@ class EmployeeController extends Controller
 
         return redirect()->back()->with($data['status'], $data['msg']);
     }
-
-    // public function json(Request $request)
-    // {
-    //     $designations = Designation::where('department_id', $request->department_id)->get()->pluck('name', 'id')->toArray();
-
-    //     return response()->json($designations);
-    // }
 
     public function profile(Request $request)
     {
@@ -646,7 +566,6 @@ class EmployeeController extends Controller
         }
     }
 
-
     public function profileShow($id)
     {
         if (\Auth::user()->can('Show Employee Profile')) {
@@ -657,7 +576,7 @@ class EmployeeController extends Controller
             $designations = Designation::where('created_by', \Auth::user()->creatorId())->get()->pluck('name', 'id');
             $employee     = Employee::with('familyMembers')->find($empId);
             if ($employee == null) {
-                $employee     = Employee::where('user_id', $empId)->first();
+                $employee = Employee::where('user_id', $empId)->first();
             }
 
             $employeesId  = \Auth::user()->employeeIdFormat($employee->employee_id);
@@ -674,7 +593,7 @@ class EmployeeController extends Controller
 
         $time = date_create($request->month);
         $firstDayofMOnth = (date_format($time, 'Y-m-d'));
-        $lastDayofMonth =    \Carbon\Carbon::parse($request->month)->endOfMonth()->toDateString();
+        $lastDayofMonth = \Carbon\Carbon::parse($request->month)->endOfMonth()->toDateString();
         $objUser = \Auth::user();
 
         $usersList = User::where('created_by', '=', $objUser->creatorId())
@@ -707,7 +626,6 @@ class EmployeeController extends Controller
     public function employeeJson(Request $request)
     {
         $employees = Employee::where('branch_id', $request->branch)->get()->pluck('name', 'id')->toArray();
-
         return response()->json($employees);
     }
 
@@ -738,6 +656,7 @@ class EmployeeController extends Controller
         $joiningletter->content = JoiningLetter::replaceVariable($joiningletter->content, $obj);
         return view('employee.template.joiningletterpdf', compact('joiningletter', 'employees'));
     }
+
     public function joiningletterDoc($id)
     {
         $users = \Auth::user();
@@ -750,11 +669,8 @@ class EmployeeController extends Controller
         $secs = strtotime($settings['company_start_time']) - strtotime("00:00");
         $result = date("H:i", strtotime($settings['company_end_time']) - $secs);
 
-
-
         $obj = [
             'date' =>  \Auth::user()->dateFormat($date),
-
             'app_name' => env('APP_NAME'),
             'employee_name' => $employees->name,
             'address' => !empty($employees->address) ? $employees->address : '',
@@ -764,8 +680,6 @@ class EmployeeController extends Controller
             'start_time' => !empty($settings['company_start_time']) ? $settings['company_start_time'] : '',
             'end_time' => !empty($settings['company_end_time']) ? $settings['company_end_time'] : '',
             'total_hours' => $result,
-            //         
-
         ];
         $joiningletter->content = JoiningLetter::replaceVariable($joiningletter->content, $obj);
         return view('employee.template.joiningletterdocx', compact('joiningletter', 'employees'));
@@ -790,7 +704,6 @@ class EmployeeController extends Controller
         $duration = $diff->format("%a days");
 
         if (!empty($termination->termination_date)) {
-
             $obj = [
                 'date' =>  \Auth::user()->dateFormat($date),
                 'app_name' => env('APP_NAME'),
@@ -798,16 +711,15 @@ class EmployeeController extends Controller
                 'payroll' => !empty($employees->salaryType->name) ? $employees->salaryType->name : '',
                 'duration' => $duration,
                 'designation' => !empty($employees->designation->name) ? $employees->designation->name : '',
-
             ];
         } else {
             return redirect()->back()->with('error', __('Termination date is required.'));
         }
 
-
         $experience_certificate->content = ExperienceCertificate::replaceVariable($experience_certificate->content, $obj);
         return view('employee.template.ExpCertificatepdf', compact('experience_certificate', 'employees'));
     }
+
     public function ExpCertificateDoc($id)
     {
         $currantLang = \Cookie::get('LANGUAGE');
@@ -833,7 +745,6 @@ class EmployeeController extends Controller
                 'payroll' => !empty($employees->salaryType->name) ? $employees->salaryType->name : '',
                 'duration' => $duration,
                 'designation' => !empty($employees->designation->name) ? $employees->designation->name : '',
-
             ];
         } else {
             return redirect()->back()->with('error', __('Termination date is required.'));
@@ -842,6 +753,7 @@ class EmployeeController extends Controller
         $experience_certificate->content = ExperienceCertificate::replaceVariable($experience_certificate->content, $obj);
         return view('employee.template.ExpCertificatedocx', compact('experience_certificate', 'employees'));
     }
+
     public function NocPdf($id)
     {
         $users = \Auth::user();
@@ -854,7 +766,6 @@ class EmployeeController extends Controller
         $secs = strtotime($settings['company_start_time']) - strtotime("00:00");
         $result = date("H:i", strtotime($settings['company_end_time']) - $secs);
 
-
         $obj = [
             'date' =>  \Auth::user()->dateFormat($date),
             'employee_name' => $employees->name,
@@ -865,6 +776,7 @@ class EmployeeController extends Controller
         $noc_certificate->content = NOC::replaceVariable($noc_certificate->content, $obj);
         return view('employee.template.Nocpdf', compact('noc_certificate', 'employees'));
     }
+
     public function NocDoc($id)
     {
         $users = \Auth::user();
@@ -876,7 +788,6 @@ class EmployeeController extends Controller
         $settings = \App\Models\Utility::settings();
         $secs = strtotime($settings['company_start_time']) - strtotime("00:00");
         $result = date("H:i", strtotime($settings['company_end_time']) - $secs);
-
 
         $obj = [
             'date' =>  \Auth::user()->dateFormat($date),
@@ -894,7 +805,8 @@ class EmployeeController extends Controller
         if ($request->branch_id == 0) {
             $departments = Department::where('created_by', '=', \Auth::user()->creatorId())->get()->pluck('name', 'id')->toArray();
         } else {
-            $departments = Department::where('created_by', '=', \Auth::user()->creatorId())->where('branch_id', $request->branch_id)->get()->pluck('name', 'id')->toArray();
+            $departments = Department::where('created_by', '=', \Auth::user()->creatorId())
+                ->where('branch_id', $request->branch_id)->get()->pluck('name', 'id')->toArray();
         }
         return response()->json($departments);
     }
@@ -918,7 +830,6 @@ class EmployeeController extends Controller
     public function logindestroy($id)
     {
         $employee = LoginDetail::where('user_id', $id)->delete();
-
         return redirect()->back()->with('success', 'Employee successfully deleted.');
     }
 }
