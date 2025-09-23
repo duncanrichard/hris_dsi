@@ -24,6 +24,10 @@
 
 @push('css-page')
     <link rel="stylesheet" href="{{ asset('css/summernote/summernote-bs4.css') }}">
+    <style>
+        .select2-container { width: 100% !important; }
+        .brand-prefix-card { margin-bottom: 12px; }
+    </style>
 @endpush
 
 @push('script-page')
@@ -172,7 +176,9 @@
             document.getElementById('image2').src = src
         }
     </script>
+    {{-- HAPUS: JS Select2 & render dinamis brand (tidak dipakai lagi) --}}
 @endpush
+
 @section('content')
     <div class="row">
 
@@ -203,28 +209,7 @@
                                 class="list-group-item list-group-item-action border-0">{{ __('Email Notification Settings') }}
                                 <div class="float-end"><i class="ti ti-chevron-right"></i></div>
                             </a>
-                            <!--
-                                @if (Auth::user()->type == 'company')
-                                    <a href="#zoom-meeting-settings" id="zoom-meeting-tab"
-                                        class="list-group-item list-group-item-action border-0">{{ __('Zoom Meeting Settings') }}
-                                        <div class="float-end"><i class="ti ti-chevron-right"></i></div>
-                                    </a>
 
-                                    <a href="#slack-settings" id="slack-tab"
-                                        class="list-group-item list-group-item-action border-0">{{ __('Slack Settings') }} <div
-                                            class="float-end"><i class="ti ti-chevron-right"></i></div></a>
-
-                                    <a href="#telegram-settings" id="telegram-tab"
-                                        class="list-group-item list-group-item-action border-0">{{ __('Telegram Settings') }}
-                                        <div class="float-end"><i class="ti ti-chevron-right"></i></div>
-                                    </a>
-
-                                    <a href="#twilio-settings" id="twilio-tab"
-                                        class="list-group-item list-group-item-action border-0">{{ __('Twilio Settings') }}
-                                        <div class="float-end"><i class="ti ti-chevron-right"></i></div>
-                                    </a>
-                                @endif
-                            -->
                             <a href="#offer-letter-settings" id="offer-letter-tab"
                                 class="list-group-item list-group-item-action border-0">{{ __('Offer Letter Settings') }}
                                 <div class="float-end"><i class="ti ti-chevron-right"></i></div>
@@ -296,9 +281,6 @@
                                                     <div class="card-body pt-0">
                                                         <div class=" setting-card">
                                                             <div class="logo-content mt-4">
-                                                                {{--  <img id="image1" src="{{ $logo . '/' . (isset($company_logo_light) && !empty($company_logo_light) ? $company_logo_light : 'logo-light.png') }}"
-                                                                class="logo logo-sm img_setting"
-                                                                style="filter: drop-shadow(2px 3px 7px #011c4b);">  --}}
                                                                 <a href="{{ $logo . (isset($company_logo_light) && !empty($company_logo_light) ? $company_logo_light : 'logo-light.png') }}"
                                                                     target="_blank">
                                                                     <img id="image1" alt="your image"
@@ -338,8 +320,6 @@
                                                     <div class="card-body pt-0">
                                                         <div class=" setting-card">
                                                             <div class="logo-content mt-4">
-                                                                {{-- <img src="{{ $logo . '/' . (isset($company_favicon) && !empty($company_favicon) ? $company_favicon : 'favicon.png') }}"
-                                                                width="50px" class="logo logo-sm img_setting"> --}}
                                                                 <a href="{{ $logo . (isset($company_favicon) && !empty($company_favicon) ? $company_favicon : 'favicon.png') }}"
                                                                     target="_blank">
                                                                     <img id="image2" alt="your image"
@@ -388,11 +368,6 @@
                                                 {{ Form::label('default_language', __('Default Language'), ['class' => 'col-form-label']) }}
                                                 <select name="default_language" id="default_language"
                                                     class="form-control">
-                                                    {{-- @foreach (\App\Models\Utility::languages() as $language)
-                                                        <option @if ($lang == $language) selected @endif
-                                                            value="{{ $language }}">{{ Str::upper($language) }}
-                                                        </option>
-                                                    @endforeach --}}
                                                     @foreach (App\Models\Utility::languages() as $code => $language)
                                                         <option @if ($lang == $code) selected @endif
                                                             value="{{ $code }}">{{ Str::ucfirst($language) }}
@@ -622,25 +597,43 @@
                                     </div>
 
                                     <div class="form-group col-md-4">
-                                        {{-- {{Form::label('bug_prefix',__('Bug Prefix'),['class'=>'col-form-label']) }}
-                                    {{Form::text('bug_prefix',null,array('class'=>'form-control'))}}
-                                    @error('bug_prefix')
-                                    <span class="text-xs text-danger invalid-bug_prefix" role="alert">{{ $message }}</span>
-                                    @enderror --}}
-
-
-                                        {{ Form::label('employee_prefix', __('Employee Prefix'), ['class' => 'col-form-label']) }}
-                                        {{ Form::text('employee_prefix', null, ['class' => 'form-control']) }}
+                                        {{ Form::label('employee_prefix', __('Employee Prefix Holding'), ['class' => 'col-form-label']) }}
+                                        {{ Form::text('employee_prefix', null, ['class' => 'form-control', 'placeholder' => __('Enter Employee Prefix Holding')]) }}
                                         @error('employee_prefix')
                                             <span class="text-xs text-danger invalid-employee_prefix" role="alert">
                                                 <small class="text-danger">{{ $message }}</small>
                                             </span>
                                         @enderror
-
                                     </div>
 
+                                    {{-- ====== GANTI: Hapus Brand Id select & tampilkan semua brand otomatis ====== --}}
+                                    <div class="col-md-12">
+                                        <div class="row">
+                                            @foreach($branches as $brandId => $brandName)
+                                                {{-- Jika controller sudah exclude id=1, ini aman; jika belum, skip manual --}}
+                                                @if((int)$brandId !== 1)
+                                                    <div class="form-group col-md-4 brand-prefix-card">
+                                                        <label class="col-form-label">
+                                                            Employee Prefix {{ $brandName }}
+                                                        </label>
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            name="brand_prefixes[{{ $brandId }}]"
+                                                            value="{{ $brandPrefixesMap[$brandId] ?? '' }}"
+                                                            placeholder="e.g. #{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::slug($brandName,'')) }}"
+                                                        />
+                                                    </div>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                    {{-- ====== END GANTI ====== --}}
+
                                 </div>
+
                             </div>
+                        </div>
 
                             <div class="card-footer ">
                                 <div class="col-sm-12 px-2">
@@ -825,23 +818,6 @@
                                                     class="text-danger">{{ $message }}</strong></span>
                                         @enderror
                                     </div>
-                                    {{-- <div class="form-group col-md-4">
-                                        {{ Form::label('company_email', __('System Email *'), ['class' => 'col-form-label']) }}
-                                        {{ Form::text('company_email', null, ['class' => 'form-control', 'placeholder' => 'Enter System Email']) }}
-                                        @error('company_email')
-                                            <span class="invalid-company_email" role="alert"><strong
-                                                    class="text-danger">{{ $message }}</strong></span>
-                                        @enderror
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        {{ Form::label('company_email_from_name', __('Email (From Name) *'), ['class' => 'col-form-label']) }}
-                                        {{ Form::text('company_email_from_name', null, ['class' => 'form-control ', 'placeholder' => 'Enter Email']) }}
-                                        @error('company_email_from_name')
-                                            <span class="invalid-company_email_from_name" role="alert"><strong
-                                                    class="text-danger">{{ $message }}</strong></span>
-                                        @enderror
-                                    </div> --}}
-
 
                                     <div class="col-md-6">
                                         <div class="row">
@@ -887,17 +863,6 @@
                                         @enderror
 
                                     </div>
-                                    <!--
-                                        <div class="form-group col-md-4">
-                                            <label class="" for="ip_restrict">{{ __('Ip Restrict') }}</label>
-                                            <div class="custom-control custom-switch mt-3">
-                                                <input type="checkbox" class=" form-check-input" data-toggle="switchbutton"
-                                                    data-onstyle="primary" name="ip_restrict" id="ip_restrict"
-                                                    {{ $settings['ip_restrict'] == 'on' ? 'checked="checked"' : '' }}>
-                                            </div>
-                                        </div>
-                                    -->
-
                                 </div>
                             </div>
 
@@ -910,57 +875,7 @@
                         </div>
                     </div>
 
-                    {{-- <div id="email-notification-settings" class="card">
-                        @foreach ($EmailTemplates as $EmailTemplate)
-                            {{ Form::model($settings, ['route' => ['company.email.setting', $EmailTemplate->id], 'method' => 'get']) }}
-                            @csrf
-                        @endforeach
-                        <div class="col-md-12">
-                            <div class="card-header">
-                                <div class="row">
-                                    <div class="col-lg-8 col-md-8 col-sm-8">
-                                        <h5>{{ __('Email Notification Settings') }}</h5>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card-body">
-                                <div class="row">
-                                    @foreach ($EmailTemplates as $EmailTemplate)
-                                        <div class="col-lg-4 col-md-6 col-sm-6 form-group">
-                                            <div class="list-group">
-                                                <div class="list-group-item form-switch form-switch-right">
-                                                    <label class="form-label"
-                                                        style="margin-left:5%;">{{ $EmailTemplate->name }}</label>
-
-                                                    <input class="form-check-input" name='{{ $EmailTemplate->id }}'
-                                                        id="email_tempalte_{{ $EmailTemplate->template->id }}"
-                                                        type="checkbox"
-                                                        @if ($EmailTemplate->template->is_active == 1) checked="checked" @endif
-                                                        type="checkbox" value="1"
-                                                        data-url="{{ route('company.email.setting', [$EmailTemplate->template->id]) }}" />
-                                                    <label class="form-check-label"
-                                                        for="email_tempalte_{{ $EmailTemplate->template->id }}"></label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                                <div class="card-footer p-0">
-                                    <div class="col-sm-12 mt-3 px-2">
-                                        <div class="text-end">
-                                            <input class="btn btn-print-invoice  btn-primary " type="submit"
-                                                value="{{ __('Save Changes') }}">
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                        {{ Form::close() }}
-                    </div> --}}
-
-                    <!--Email Notification Setting-->
+                    {{-- Email Notification Settings --}}
                     <div id="email-notification-settings" class="card">
 
                         {{ Form::model($settings, ['route' => ['company.email.setting'], 'method' => 'post']) }}
@@ -976,7 +891,6 @@
 
                             <div class="card-body">
                                 <div class="row">
-                                    <!-- <div class=""> -->
                                     @foreach ($EmailTemplates as $EmailTemplate)
                                         <div class="col-lg-4 col-md-6 col-sm-6 form-group">
                                             <div class="list-group">
@@ -996,7 +910,6 @@
                                             </div>
                                         </div>
                                     @endforeach
-                                    <!-- </div> -->
                                 </div>
                                 <div class="card-footer p-0">
                                     <div class="col-sm-12 mt-3 px-2">
@@ -1012,502 +925,6 @@
                         {{ Form::close() }}
                     </div>
 
-                    <!--
-
-                    <div class="" id="ip-restriction-settings">
-                        <div class="card">
-                            <div class="card-header d-flex justify-content-between">
-
-                                <h5>{{ __('IP Restriction Settings') }}</h5>
-                                <a data-url="{{ route('create.ip') }}" class="btn btn-sm btn-primary"
-                                    data-bs-toggle="tooltip" data-bs-original-title="{{ __('Create New IP') }}"
-                                    data-bs-placement="top" data-size="md" data-ajax-popup="true"
-                                    data-title="{{ __('Create New IP') }}">
-                                    <i class="ti ti-plus"></i>
-                                </a>
-
-                            </div>
-                            <div class="card-body table-border-style ">
-                                <div class="table-responsive">
-                                    <table class="table" id="pc-dt-simple">
-                                        <thead>
-                                            <tr>
-                                                <th class="w-75"> {{ __('IP') }}</th>
-                                                <th width="200px"> {{ 'Action' }}</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody>
-                                            @foreach ($ips as $ip)
-                                                <tr class="Action">
-                                                    <td class="sorting_1">{{ $ip->ip }}</td>
-                                                    <td class="">
-                                                        @can('Manage Company Settings')
-                                                            <div class="action-btn bg-info ms-2">
-                                                                <a class="mx-3 btn btn-sm  align-items-center"
-                                                                    data-url="{{ route('edit.ip', $ip->id) }}"
-                                                                    data-size="md" data-ajax-popup="true"
-                                                                    data-title="{{ __('Edit IP') }}"
-                                                                    data-bs-toggle="tooltip"
-                                                                    data-bs-original-title="{{ __('Edit') }}"
-                                                                    data-bs-placement="top" class="edit-icon"
-                                                                    data-original-title="{{ __('Edit') }}"><i
-                                                                        class="ti ti-pencil text-white"></i></a>
-                                                            </div>
-                                                        @endcan
-                                                        @can('Manage Company Settings')
-                                                            <div class="action-btn bg-danger ms-2">
-                                                                {!! Form::open(['method' => 'DELETE', 'route' => ['destroy.ip', $ip->id], 'id' => 'delete-form-' . $ip->id]) !!}
-                                                                <a href="#!" data-bs-toggle="tooltip"
-                                                                    data-bs-original-title="{{ __('Delete') }}"
-                                                                    data-bs-placement="top"
-                                                                    class="mx-3 btn btn-sm  align-items-center bs-pass-para"
-                                                                    data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                                                    title="{{ __('Delete') }}">
-                                                                    <i class="ti ti-trash text-white"></i></a>
-                                                                {!! Form::close() !!}
-                                                            </div>
-                                                        @endcan
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-
-                                        </tbody>
-                                    </table>
-                                </div>
-
-
-                            </div>
-                        </div>
-                    </div>
-                   
-                    @if (Auth::user()->type == 'company')
-                        <div class="" id="zoom-meeting-settings">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5>{{ __('Zoom Meeting Settings') }}</h5>
-                                </div>
-                                {{ Form::open(['route' => 'zoom.settings', 'method' => 'post']) }}
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
-                                            {{ Form::label('zoom_account_id', __('Zoom Account ID'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('zoom_account_id', isset($settings['zoom_account_id']) ? $settings['zoom_account_id'] : '', ['class' => 'form-control ', 'placeholder' => 'Enter Zoom Account ID']) }}
-                                        </div>
-
-                                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
-                                            {{ Form::label('zoom_client_id', __('Zoom Client ID'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('zoom_client_id', isset($settings['zoom_client_id']) ? $settings['zoom_client_id'] : '', ['class' => 'form-control ', 'placeholder' => 'Enter Zoom Client ID']) }}
-                                        </div>
-
-                                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
-                                            {{ Form::label('zoom_client_secret', __('Zoom Client Secret Key'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('zoom_client_secret', isset($settings['zoom_client_secret']) ? $settings['zoom_client_secret'] : '', ['class' => 'form-control ', 'placeholder' => 'Enter Zoom Client Secret Key']) }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="card-footer text-end">
-                                    <button class="btn-submit btn btn-primary" type="submit">
-                                        {{ __('Save Changes') }}
-                                    </button>
-                                </div>
-                                {{ Form::close() }}
-                            </div>
-                        </div>
-
-                        <div class="" id="slack-settings">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5>{{ __('Slack Settings') }}</h5>
-                                    <small
-                                        class="text-secondary font-weight-bold">{{ __('Slack Notification Settings') }}</small>
-                                </div>
-                                {{ Form::open(['route' => 'slack.setting', 'id' => 'slack-setting', 'method' => 'post', 'class' => 'd-contents']) }}
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-lg-12 col-md-12 col-sm-12 form-group">
-                                            {{ Form::label('Slack Webhook URL', __('Slack Webhook URL'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('slack_webhook', isset($settings['slack_webhook']) ? $settings['slack_webhook'] : '', ['class' => 'form-control w-100', 'placeholder' => __('Enter Slack Webhook URL'), 'required' => 'required']) }}
-                                        </div>
-                                        <div class="col-lg-12 col-md-12 col-sm-12 form-group mb-3">
-                                            {{-- {{ Form::label('Module Setting', __('Module Setting'), ['class' => 'col-form-label']) }} --}}
-                                        </div>
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Monthly payslip create', __('New Monthly Payslip'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('monthly_payslip_notification', '1', isset($settings['monthly_payslip_notification']) && $settings['monthly_payslip_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'monthly_payslip_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="monthly_payslip_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Award create', __('New Award'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('award_notification', '1', isset($settings['award_notification']) && $settings['award_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'award_notification']) }}
-                                                        <label class="col-form-label" for="award_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Ticket create', __('New Ticket'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('ticket_notification', '1', isset($settings['ticket_notification']) && $settings['ticket_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'ticket_notification']) }}
-                                                        <label class="col-form-label" for="ticket_notification"></label>
-                                                    </div>
-                                                </li>
-
-
-                                            </ul>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Announcement create', __('New Announcement'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-
-                                                        {{ Form::checkbox('Announcement_notification', '1', isset($settings['Announcement_notification']) && $settings['Announcement_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'Announcement_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="Announcement_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Holidays create', __('New Holidays'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('Holiday_notification', '1', isset($settings['Holiday_notification']) && $settings['Holiday_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'Holiday_notification']) }}
-                                                        <label class="col-form-label" for="Holiday_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Event create', __('New Event'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('event_notification', '1', isset($settings['event_notification']) && $settings['event_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'event_notification']) }}
-                                                        <label class="col-form-label" for="event_notification"></label>
-                                                    </div>
-                                                </li>
-
-
-                                            </ul>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Meeting create', __('New Meeting'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('meeting_notification', '1', isset($settings['meeting_notification']) && $settings['meeting_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'meeting_notification']) }}
-                                                        <label class="col-form-label" for="meeting_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Company policy create', __('New Company Policy'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('company_policy_notification', '1', isset($settings['company_policy_notification']) && $settings['company_policy_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'company_policy_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="company_policy_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Contract create', __('New Contract'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('contract_notification', '1', isset($settings['contract_notification']) && $settings['contract_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'contract_notification']) }}
-                                                        <label class="col-form-label" for="contract_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="card-footer text-end">
-                                    <button class="btn-submit btn btn-primary" type="submit">
-                                        {{ __('Save Changes') }}
-                                    </button>
-                                </div>
-                                {{ Form::close() }}
-                            </div>
-                        </div>
-
-
-
-                        <div class="" id="telegram-settings">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5>{{ __('Telegram Settings') }}</h5>
-                                    <small
-                                        class="text-secondary font-weight-bold">{{ __('Telegram Notification Settings') }}</small>
-                                </div>
-                                {{ Form::open(['route' => 'telegram.setting', 'id' => 'telegram-setting', 'method' => 'post', 'class' => 'd-contents']) }}
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-lg-6 col-md-6 col-sm-6 form-group">
-                                            {{ Form::label('Telegram Access Token', __('Telegram Access Token'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('telegram_accestoken', isset($settings['telegram_accestoken']) ? $settings['telegram_accestoken'] : '', ['class' => 'form-control', 'placeholder' => __('Enter Telegram AccessToken')]) }}
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-6 form-group">
-                                            {{ Form::label('Telegram ChatID', __('Telegram ChatID'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('telegram_chatid', isset($settings['telegram_chatid']) ? $settings['telegram_chatid'] : '', ['class' => 'form-control', 'placeholder' => __('Enter Telegram ChatID')]) }}
-                                        </div>
-                                        <div class="col-lg-12 col-md-12 col-sm-12 form-group mb-3">
-                                            {{-- {{ Form::label('Module Setting', __('Module Setting'), ['class' => 'col-form-label']) }} --}}
-                                        </div>
-
-
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Monthly payslip create', __('New Monthly Payslip'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_monthly_payslip_notification', '1', isset($settings['telegram_monthly_payslip_notification']) && $settings['telegram_monthly_payslip_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_monthly_payslip_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_monthly_payslip_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Award create', __('New Award'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_award_notification', '1', isset($settings['telegram_award_notification']) && $settings['telegram_award_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_award_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_award_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Ticket create', __('New Ticket '), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_ticket_notification', '1', isset($settings['telegram_ticket_notification']) && $settings['telegram_ticket_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_ticket_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_ticket_notification"></label>
-                                                    </div>
-                                                </li>
-
-
-                                            </ul>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Announcement create', __('New Announcement'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_Announcement_notification', '1', isset($settings['telegram_Announcement_notification']) && $settings['telegram_Announcement_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_Announcement_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_Announcement_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Holidays create', __('New Holidays '), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_Holiday_notification', '1', isset($settings['telegram_Holiday_notification']) && $settings['telegram_Holiday_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_Holiday_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_Holiday_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Event create', __('New Event'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_event_notification', '1', isset($settings['telegram_event_notification']) && $settings['telegram_event_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_event_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_event_notification"></label>
-                                                    </div>
-                                                </li>
-                                            </ul>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Meeting create', __('New Meeting'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_meeting_notification', '1', isset($settings['telegram_meeting_notification']) && $settings['telegram_meeting_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_meeting_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_meeting_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Company policy create', __('New Company Policy '), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_company_policy_notification', '1', isset($settings['telegram_company_policy_notification']) && $settings['telegram_company_policy_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_company_policy_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_company_policy_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Contract create', __('New Contract'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('telegram_contract_notification', '1', isset($settings['telegram_contract_notification']) && $settings['telegram_contract_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'telegram_contract_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="telegram_contract_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="card-footer text-end">
-                                    <button class="btn-submit btn btn-primary" type="submit">
-                                        {{ __('Save Changes') }}
-                                    </button>
-                                </div>
-                                {{ Form::close() }}
-                            </div>
-                        </div>
-
-                        <div class="" id="twilio-settings">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5>{{ __('Twilio Settings') }}</h5>
-                                    <small
-                                        class="text-secondary font-weight-bold">{{ __('Twilio Notification Settings') }}</small>
-                                </div>
-                                {{ Form::open(['route' => 'twilio.setting', 'id' => 'twilio-setting', 'method' => 'post', 'class' => 'd-contents']) }}
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-lg-6 col-md-6 col-sm-6 form-group">
-                                            {{ Form::label('Twilio SID', __('Twilio SID'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('twilio_sid', isset($settings['twilio_sid']) ? $settings['twilio_sid'] : '', ['class' => 'form-control', 'placeholder' => __('Enter Twilio Sid')]) }}
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-6 form-group">
-                                            {{ Form::label('Twilio Token', __('Twilio Token'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('twilio_token', isset($settings['twilio_token']) ? $settings['twilio_token'] : '', ['class' => 'form-control', 'placeholder' => __('Enter Twilio Token')]) }}
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-6 form-group">
-                                            {{ Form::label('Twilio From', __('Twilio From'), ['class' => 'col-form-label']) }}
-                                            {{ Form::text('twilio_from', isset($settings['twilio_from']) ? $settings['twilio_from'] : '', ['class' => 'form-control', 'placeholder' => __('Enter Twilio From')]) }}
-                                        </div>
-                                        <div class="col-lg-12 col-md-12 col-sm-12 form-group mb-3">
-                                            {{-- {{ Form::label('Module Setting', __('Module Setting'), ['class' => 'col-form-label']) }} --}}
-                                        </div>
-
-
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Payslip create', __('New Monthly Payslip'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('twilio_monthly_payslip_notification', '1', isset($settings['twilio_monthly_payslip_notification']) && $settings['twilio_monthly_payslip_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'twilio_monthly_payslip_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="twilio_monthly_payslip_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Leave Approve/Reject', __('Leave Approve/Reject'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('twilio_leave_approve_notification', '1', isset($settings['twilio_leave_approve_notification']) && $settings['twilio_leave_approve_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'twilio_leave_approve_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="twilio_leave_approve_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Ticket create', __('New Ticket '), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('twilio_ticket_notification', '1', isset($settings['twilio_ticket_notification']) && $settings['twilio_ticket_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'twilio_ticket_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="twilio_ticket_notification"></label>
-                                                    </div>
-                                                </li>
-
-
-                                            </ul>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Award create', __('New Award'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('twilio_award_notification', '1', isset($settings['twilio_award_notification']) && $settings['twilio_award_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'twilio_award_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="twilio_award_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Trip create', __('New Trip '), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('twilio_trip_notification', '1', isset($settings['twilio_trip_notification']) && $settings['twilio_trip_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'twilio_trip_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="twilio_trip_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                            </ul>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <ul class="list-group">
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Event create', __('New Event'), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('twilio_event_notification', '1', isset($settings['twilio_event_notification']) && $settings['twilio_event_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'twilio_event_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="twilio_event_notification"></label>
-                                                    </div>
-                                                </li>
-
-                                                <li
-                                                    class="list-group-item d-flex align-items-center justify-content-between">
-                                                    {{ Form::label('Announcement create', __('New Announcement '), ['class' => 'col-form-label']) }}
-                                                    <div class="form-check form-switch d-inline-block float-right">
-                                                        {{ Form::checkbox('twilio_announcement_notification', '1', isset($settings['twilio_announcement_notification']) && $settings['twilio_announcement_notification'] == '1' ? 'checked' : '', ['class' => 'form-check-input', 'id' => 'twilio_announcement_notification']) }}
-                                                        <label class="col-form-label"
-                                                            for="twilio_announcement_notification"></label>
-                                                    </div>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="card-footer text-end">
-                                    <button class="btn-submit btn btn-primary" type="submit">
-                                        {{ __('Save Changes') }}
-                                    </button>
-                                </div>
-                                {{ Form::close() }}
-                            </div>
-                        </div>
-                    @endif
-
-                     -->
                     <div class="" id="offer-letter-settings">
                         <div class="card">
                             <div class="card-header d-flex justify-content-between">
@@ -1525,10 +942,6 @@
                                             </a>
                                             <div class="dropdown-menu dash-h-dropdown dropdown-menu-end"
                                                 aria-labelledby="dropdownLanguage">
-                                                {{-- @foreach ($currantLang as $offerlangs) --}}
-                                                {{-- <a href="{{ route('get.offerlatter.language', ['noclangs' => $noclang, 'explangs' => $explang, 'offerlangs' => $offerlangs, 'joininglangs' => $joininglang]) }}"
-                                                        class="dropdown-item ms-1 {{ $offerlangs == $offerlang ? 'text-primary' : '' }}">{{ Str::upper($offerlangs) }}</a>
-                                                @endforeach --}}
                                                 @foreach (App\Models\Utility::languages() as $code => $offerlangs)
                                                     <a href="{{ route('get.offerlatter.language', ['noclangs' => $noclang, 'explangs' => $explang, 'offerlangs' => $code, 'joininglangs' => $joininglang]) }}"
                                                         class="dropdown-item ms-1 {{ $offerlang == $code ? 'text-primary' : '' }}">
@@ -1636,10 +1049,6 @@
                                             </a>
                                             <div class="dropdown-menu dash-h-dropdown dropdown-menu-end"
                                                 aria-labelledby="dropdownLanguage1">
-                                                {{-- @foreach ($currantLang as $joininglangs)
-                                                    <a href="{{ route('get.joiningletter.language', ['noclangs' => $noclang, 'explangs' => $explang, 'offerlangs' => $offerlang, 'joininglangs' => $joininglangs]) }}"
-                                                        class="dropdown-item {{ $joininglangs == $joininglang ? 'text-primary' : '' }}">{{ Str::upper($joininglangs) }}</a>
-                                                @endforeach --}}
                                                 @foreach (App\Models\Utility::languages() as $code => $joininglangs)
                                                     <a href="{{ route('get.joiningletter.language', ['noclangs' => $noclang, 'explangs' => $explang, 'offerlangs' => $offerlang, 'joininglangs' => $code]) }}"
                                                         class="dropdown-item ms-1 {{ $joininglang == $code ? 'text-primary' : '' }}">

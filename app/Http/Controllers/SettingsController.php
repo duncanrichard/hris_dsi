@@ -18,6 +18,8 @@ use App\Models\GenerateOfferLetter;
 use App\Models\JoiningLetter;
 use App\Models\ExperienceCertificate;
 use App\Models\NOC;
+use App\Models\Branch;
+use App\Models\BrandEmployeePrefix;
 use App\Models\Job;
 use App\Models\Webhook;
 use File;
@@ -26,88 +28,107 @@ use Illuminate\Support\Facades\Storage;
 
 class SettingsController extends Controller
 {
-    public function index(Request $request)
-    {
-        if ($request->offerlangs) {
-            $offerlang = $request->offerlangs;
-        } else {
-            $offerlang = "en";
-        }
-        if ($request->joininglangs) {
-            $joininglang = $request->joininglangs;
-        } else {
-            $joininglang = "en";
-        }
-        if ($request->explangs) {
-            $explang = $request->explangs;
-        } else {
-            $explang = "en";
-        }
-        if ($request->noclangs) {
-            $noclang = $request->noclangs;
-        } else {
-            $noclang = "en";
-        }
 
-        $offerlangName = \App\Models\Languages::where('code', $offerlang)->first();
+public function index(Request $request)
+{
+    // Ambil kode bahasa dari request (default: en)
+    $offerlang   = $request->offerlangs   ?: 'en';
+    $joininglang = $request->joininglangs ?: 'en';
+    $explang     = $request->explangs     ?: 'en';
+    $noclang     = $request->noclangs     ?: 'en';
 
-        $joininglangName = \App\Models\Languages::where('code', $joininglang)->first();
+    // Ambil info nama bahasa
+    $offerlangName   = \App\Models\Languages::where('code', $offerlang)->first();
+    $joininglangName = \App\Models\Languages::where('code', $joininglang)->first();
+    $explangName     = \App\Models\Languages::where('code', $explang)->first();
+    $noclangName     = \App\Models\Languages::where('code', $noclang)->first();
 
-        $explangName = \App\Models\Languages::where('code', $explang)->first();
+    $user = \Auth::user();
 
-        $noclangName = \App\Models\Languages::where('code', $noclang)->first();
+    if ($user->type == 'company' || $user->type == 'super admin') {
 
-        $user = \Auth::user();
-        if (\Auth::user()->type == 'company' || \Auth::user()->type == 'super admin') {
-            if ($user->type == 'super admin') {
-                $settings              = Utility::settings();
-                $admin_payment_setting = Utility::getAdminPaymentSetting();
+        // --- SUPER ADMIN ---
+        if ($user->type == 'super admin') {
+            $settings              = Utility::settings();
+            $admin_payment_setting = Utility::getAdminPaymentSetting();
 
-                // cache clear
-                $file_size = 0;
-                foreach (\File::allFiles(storage_path('/framework')) as $file) {
-                    $file_size += $file->getSize();
-                }
-                $file_size = number_format($file_size / 1000000, 4);
-
-                return view('setting.system_settings', compact('settings', 'admin_payment_setting', 'file_size'));
-            } else {
-
-
-
-                $timezones = config('timezones');
-                $settings = Utility::settings();
-
-
-                $EmailTemplates = EmailTemplate::all();
-                $ips = IpRestrict::where('created_by', \Auth::user()->creatorId())->get();
-                $webhooks = Webhook::where('created_by', \Auth::user()->creatorId())->get();
-                // $languages = Utility::languages();
-
-                //offer letter
-                $Offerletter = GenerateOfferLetter::all();
-                $currOfferletterLang = GenerateOfferLetter::where('created_by',  \Auth::user()->id)->where('lang', $offerlang)->first();
-
-                //joining letter
-                $Joiningletter = JoiningLetter::all();
-                $currjoiningletterLang = JoiningLetter::where('created_by',  \Auth::user()->id)->where('lang', $joininglang)->first();
-
-                //Experience Certificate
-                $experience_certificate = ExperienceCertificate::all();
-                $curr_exp_cetificate_Lang = ExperienceCertificate::where('created_by',  \Auth::user()->id)->where('lang', $explang)->first();
-
-                //NOC
-                $noc_certificate = NOC::all();
-                $currnocLang = NOC::where('created_by',  \Auth::user()->id)->where('lang', $noclang)->first();
-
-
-
-                return view('setting.company_settings', compact('settings', 'timezones', 'ips', 'EmailTemplates', 'currOfferletterLang', 'Offerletter', 'offerlang', 'Joiningletter', 'currjoiningletterLang', 'joininglang', 'experience_certificate', 'curr_exp_cetificate_Lang', 'explang', 'noc_certificate', 'currnocLang', 'noclang', 'webhooks', 'offerlangName', 'joininglangName', 'explangName', 'noclangName'));
+            // Hitung ukuran cache framework (opsional)
+            $file_size = 0;
+            foreach (\File::allFiles(storage_path('/framework')) as $file) {
+                $file_size += $file->getSize();
             }
-        } else {
-            return redirect()->back()->with('error', __('Permission denied.'));
+            $file_size = number_format($file_size / 1000000, 4);
+
+            return view('setting.system_settings', compact('settings', 'admin_payment_setting', 'file_size'));
         }
+
+        // --- COMPANY ---
+        $timezones = config('timezones');
+        $settings  = Utility::settings();
+
+        $EmailTemplates = EmailTemplate::all();
+        $ips      = IpRestrict::where('created_by', \Auth::user()->creatorId())->get();
+        $webhooks = Webhook::where('created_by', \Auth::user()->creatorId())->get();
+
+        // Surat/Template
+        $Offerletter         = GenerateOfferLetter::all();
+        $currOfferletterLang = GenerateOfferLetter::where('created_by', \Auth::user()->id)
+                                ->where('lang', $offerlang)->first();
+
+        $Joiningletter         = JoiningLetter::all();
+        $currjoiningletterLang = JoiningLetter::where('created_by', \Auth::user()->id)
+                                  ->where('lang', $joininglang)->first();
+
+        $experience_certificate   = ExperienceCertificate::all();
+        $curr_exp_cetificate_Lang = ExperienceCertificate::where('created_by', \Auth::user()->id)
+                                        ->where('lang', $explang)->first();
+
+        $noc_certificate = NOC::all();
+        $currnocLang     = NOC::where('created_by', \Auth::user()->id)
+                              ->where('lang', $noclang)->first();
+
+        // ===== Prefix per brand =====
+        // Map prefix yang sudah tersimpan: [brand_id => prefix]
+        $brandPrefixesMap = BrandEmployeePrefix::where('created_by', \Auth::user()->creatorId())
+            ->pluck('employee_prefix', 'brand_id')
+            ->toArray();
+
+        // Semua branch yang ditampilkan di form (kecuali id=1)
+        $branches = Branch::where('id', '!=', 1)->pluck('name', 'id'); // [id => name]
+
+        return view(
+            'setting.company_settings',
+            compact(
+                'settings',
+                'timezones',
+                'ips',
+                'EmailTemplates',
+                'currOfferletterLang',
+                'Offerletter',
+                'offerlang',
+                'Joiningletter',
+                'currjoiningletterLang',
+                'joininglang',
+                'experience_certificate',
+                'curr_exp_cetificate_Lang',
+                'explang',
+                'noc_certificate',
+                'currnocLang',
+                'noclang',
+                'webhooks',
+                'offerlangName',
+                'joininglangName',
+                'explangName',
+                'noclangName',
+                // untuk fitur brand-prefix
+                'branches',
+                'brandPrefixesMap'
+            )
+        );
     }
+
+    return redirect()->back()->with('error', __('Permission denied.'));
+}
 
 
     public function store(Request $request)
@@ -412,41 +433,88 @@ class SettingsController extends Controller
             return redirect()->back()->with('error', 'Permission denied.');
         }
     }
+public function saveSystemSettings(Request $request)
+{
+    if (\Auth::user()->type == 'company' || \Auth::user()->type == 'super admin') {
 
-    public function saveSystemSettings(Request $request)
-    {
-        if (\Auth::user()->type == 'company' || \Auth::user()->type == 'super admin') {
-            $user = \Auth::user();
-            $request->validate(
-                [
-                    'site_currency' => 'required',
-                ]
-            );
-            $post = $request->all();
-            unset($post['_token']);
+        $request->validate([
+            'site_currency'   => 'required',
+            // sekarang kita langsung terima peta prefix: [brand_id => prefix]
+            'brand_prefixes'  => 'nullable|array',
+            'brand_prefixes.*'=> 'nullable|string',
+        ]);
 
-            $settings = Utility::settings();
-            foreach ($post as $key => $data) {
-                if (in_array($key, array_keys($settings)) && !empty($data)) {
-                    \DB::insert(
-                        'insert into settings (`value`, `name`,`created_by`,`created_at`,`updated_at`) values (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
-                        [
-                            $data,
-                            $key,
-                            \Auth::user()->creatorId(),
-                            date('Y-m-d H:i:s'),
-                            date('Y-m-d H:i:s'),
-                        ]
-                    );
-                }
+        $post = $request->all();
+        unset($post['_token']);
+
+        // ===== Simpan settings umum (currency, time format, dll) =====
+        // Penting: JANGAN pakai !empty() agar nilai seperti '0', 'post', dll tidak ter-skip
+        $settings = Utility::settings();
+        foreach ($post as $key => $data) {
+            // Lewati brand_prefixes (ditangani terpisah)
+            if ($key === 'brand_prefixes') {
+                continue;
+            }
+            if (in_array($key, array_keys($settings))) {
+                \DB::insert(
+                    'insert into settings (`value`, `name`,`created_by`,`created_at`,`updated_at`) values (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) ',
+                    [
+                        $data,                        // boleh null/string/0
+                        $key,
+                        \Auth::user()->creatorId(),
+                        now(),
+                        now(),
+                    ]
+                );
+            }
+        }
+
+        // ===== Simpan prefix per brand (tanpa brand_ids lagi) =====
+        $brandPrefixes = $request->input('brand_prefixes', []); // map: [brand_id => prefix]
+
+        // Ambil semua branch yang valid (kecuali id=1)
+        $validBranchIds = Branch::where('id', '!=', 1)->pluck('id')->all();
+
+        foreach ($brandPrefixes as $brandId => $prefix) {
+            // Skip id yang tidak valid
+            if (!in_array((int)$brandId, $validBranchIds, true)) {
+                continue;
             }
 
-            return redirect()->back()->with('success', __('Setting successfully updated.'));
-        } else {
-            return redirect()->back()->with('error', 'Permission denied.');
+            $prefix = is_string($prefix) ? trim($prefix) : $prefix;
+
+            if ($prefix === null || $prefix === '') {
+                // Jika ingin menghapus bila kosong:
+                BrandEmployeePrefix::where('created_by', \Auth::user()->creatorId())
+                    ->where('brand_id', $brandId)
+                    ->delete();
+                continue;
+            }
+
+            BrandEmployeePrefix::updateOrCreate(
+                [
+                    'brand_id'   => $brandId,
+                    'created_by' => \Auth::user()->creatorId(),
+                ],
+                [
+                    'employee_prefix' => $prefix,
+                ]
+            );
         }
+
+        // (Opsional) Jika ingin memastikan tidak ada data nyasar untuk brand yang tidak dikirim dari form:
+        // Hapus prefix untuk brand yang valid namun tidak ada di request
+        $submittedIds = array_map('intval', array_keys($brandPrefixes));
+        BrandEmployeePrefix::where('created_by', \Auth::user()->creatorId())
+            ->whereIn('brand_id', $validBranchIds)
+            ->whereNotIn('brand_id', $submittedIds)
+            ->delete();
+
+        return redirect()->back()->with('success', __('Setting successfully updated.'));
     }
 
+    return redirect()->back()->with('error', 'Permission denied.');
+}
 
     public function saveGoogleCalenderSettings(Request $request)
     {

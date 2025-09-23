@@ -335,6 +335,9 @@ Route::group(['middleware' => ['verified']], function () {
             'XSS',
         ]
     );
+    Route::post('/employee/next-brand-seq', [EmployeeController::class, 'nextBrandSeq'])
+    ->name('employee.nextBrandSeq')
+    ->middleware('auth');
 
     Route::post('employee/getdepartment', [EmployeeController::class, 'getdepartment'])->name('employee.getdepartment')->middleware(
         [

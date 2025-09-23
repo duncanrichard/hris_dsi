@@ -38,7 +38,7 @@
                         <table class="table" id="pc-dt-simple">
                             <thead>
                                 <tr>
-                                    <th>{{ __('Employee ID') }}</th>
+                                    <th>{{ __('Employee ID') }}</th> {{-- tampilkan id_emplloye_frontend --}}
                                     <th>{{ __('Name') }}</th>
                                     <th>{{ __('Email Employee') }}</th>
                                     <th>{{ __('Branch') }}</th>
@@ -55,28 +55,28 @@
                                 @foreach ($employees as $employee)
                                     <tr>
                                         <td>
+                                            @php
+                                                // Pakai frontend code jika ada; fallback ke format lama
+                                                $frontendCode = $employee->id_emplloye_frontend ?: \Auth::user()->employeeIdFormat($employee->employee_id);
+                                            @endphp
+
                                             @can('Show Employee')
                                                 <a class="btn btn-outline-primary"
-                                                    href="{{ route('employee.show', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}">{{ \Auth::user()->employeeIdFormat($employee->employee_id) }}</a>
+                                                   href="{{ route('employee.show', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}">
+                                                    {{ $frontendCode }}
+                                                </a>
                                             @else
-                                                <a href="#"
-                                                    class="btn btn-outline-primary">{{ \Auth::user()->employeeIdFormat($employee->employee_id) }}</a>
+                                                <a href="#" class="btn btn-outline-primary">
+                                                    {{ $frontendCode }}
+                                                </a>
                                             @endcan
                                         </td>
                                         <td>{{ $employee->name }}</td>
                                         <td>{{ $employee->email }}</td>
-                                        <td>
-                                            {{ optional($employee->branch)->name ?? '' }}
-                                        </td>
-                                        <td>
-                                            {{ optional($employee->department)->name ?? '-' }}
-                                        </td>
-                                        <td>
-                                            {{ optional($employee->designation)->name ?? '-' }}
-                                        </td>
-                                        <td>
-                                            {{ \Auth::user()->dateFormat($employee->company_doj) }}
-                                        </td>
+                                        <td>{{ optional($employee->branch)->name ?? '' }}</td>
+                                        <td>{{ optional($employee->department)->name ?? '-' }}</td>
+                                        <td>{{ optional($employee->designation)->name ?? '-' }}</td>
+                                        <td>{{ \Auth::user()->dateFormat($employee->company_doj) }}</td>
                                         <td>
                                             @if (empty($employee->resignation))
                                                 <div class="badge bg-success p-2 px-3 rounded">
@@ -89,36 +89,40 @@
                                                 </div>
                                             @endif
                                         </td>
-                                        <td class="Action">
-                                            <span>
-                                                @can('Edit Employee')
-                                                    <div class="action-btn bg-info ms-2">
-                                                        <a href="{{ route('employee.edit', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}"
-                                                            class="mx-3 btn btn-sm align-items-center"
-                                                            data-bs-toggle="tooltip" title=""
-                                                            data-bs-original-title="{{ __('Edit') }}">
-                                                            <i class="ti ti-pencil text-white"></i>
-                                                        </a>
-                                                    </div>
-                                                @endcan
+                                        @if (Gate::check('Edit Employee') || Gate::check('Delete Employee'))
+                                            <td class="Action">
+                                                <span>
+                                                    @can('Edit Employee')
+                                                        <div class="action-btn bg-info ms-2">
+                                                            <a href="{{ route('employee.edit', \Illuminate\Support\Facades\Crypt::encrypt($employee->id)) }}"
+                                                               class="mx-3 btn btn-sm align-items-center"
+                                                               data-bs-toggle="tooltip"
+                                                               data-bs-original-title="{{ __('Edit') }}">
+                                                                <i class="ti ti-pencil text-white"></i>
+                                                            </a>
+                                                        </div>
+                                                    @endcan
 
-                                                @can('Delete Employee')
-                                                    <div class="action-btn bg-danger ms-2">
-                                                        {!! Form::open([
-                                                            'method' => 'DELETE',
-                                                            'route' => ['employee.destroy', $employee->id],
-                                                            'id' => 'delete-form-' . $employee->id,
-                                                        ]) !!}
-                                                        <a href="#"
-                                                            class="mx-3 btn btn-sm align-items-center bs-pass-para"
-                                                            data-bs-toggle="tooltip" title=""
-                                                            data-bs-original-title="Delete" aria-label="Delete"><i
-                                                                class="ti ti-trash text-white text-white"></i></a>
-                                                        </form>
-                                                    </div>
-                                                @endcan
-                                            </span>
-                                        </td>
+                                                    @can('Delete Employee')
+                                                        <div class="action-btn bg-danger ms-2">
+                                                            {!! Form::open([
+                                                                'method' => 'DELETE',
+                                                                'route'  => ['employee.destroy', $employee->id],
+                                                                'id'     => 'delete-form-' . $employee->id,
+                                                            ]) !!}
+                                                                <a href="#"
+                                                                   class="mx-3 btn btn-sm align-items-center bs-pass-para"
+                                                                   data-bs-toggle="tooltip"
+                                                                   data-bs-original-title="Delete"
+                                                                   aria-label="Delete">
+                                                                    <i class="ti ti-trash text-white"></i>
+                                                                </a>
+                                                            </form>
+                                                        </div>
+                                                    @endcan
+                                                </span>
+                                            </td>
+                                        @endif
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -127,6 +131,5 @@
                 </div>
             </div>
         </div>
-
     </div>
 @endsection
